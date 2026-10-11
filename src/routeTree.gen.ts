@@ -10,33 +10,225 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BookCollectionRouteImport } from './routes/book-collection'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CoreValuesRouteImport } from './routes/core-values'
+import { Route as ImpactRouteImport } from './routes/impact'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MissionVisionRouteImport } from './routes/mission-vision'
+import { Route as OperationsRouteImport } from './routes/operations'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as TechnologyRouteImport } from './routes/technology'
+import { Route as OperationsIndexRouteImport } from './routes/operations.index'
+import { Route as OperationsModuleRouteImport } from './routes/operations.$module'
+import { Route as OperationsNewCollectionRouteImport } from './routes/operations.new-collection'
+import { Route as OperationsCustomerIdRouteImport } from './routes/operations.customer.$id'
+import { Route as OperationsInvoiceIdRouteImport } from './routes/operations.invoice.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookCollectionRoute = BookCollectionRouteImport.update({
+  id: '/book-collection',
+  path: '/book-collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoreValuesRoute = CoreValuesRouteImport.update({
+  id: '/core-values',
+  path: '/core-values',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpactRoute = ImpactRouteImport.update({
+  id: '/impact',
+  path: '/impact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MissionVisionRoute = MissionVisionRouteImport.update({
+  id: '/mission-vision',
+  path: '/mission-vision',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperationsRoute = OperationsRouteImport.update({
+  id: '/operations',
+  path: '/operations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TechnologyRoute = TechnologyRouteImport.update({
+  id: '/technology',
+  path: '/technology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperationsIndexRoute = OperationsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OperationsRoute,
+} as any)
+const OperationsModuleRoute = OperationsModuleRouteImport.update({
+  id: '/$module',
+  path: '/$module',
+  getParentRoute: () => OperationsRoute,
+} as any)
+const OperationsNewCollectionRoute = OperationsNewCollectionRouteImport.update({
+  id: '/new-collection',
+  path: '/new-collection',
+  getParentRoute: () => OperationsRoute,
+} as any)
+const OperationsCustomerIdRoute = OperationsCustomerIdRouteImport.update({
+  id: '/customer/$id',
+  path: '/customer/$id',
+  getParentRoute: () => OperationsRoute,
+} as any)
+const OperationsInvoiceIdRoute = OperationsInvoiceIdRouteImport.update({
+  id: '/invoice/$id',
+  path: '/invoice/$id',
+  getParentRoute: () => OperationsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/book-collection': typeof BookCollectionRoute
+  '/contact': typeof ContactRoute
+  '/core-values': typeof CoreValuesRoute
+  '/impact': typeof ImpactRoute
+  '/login': typeof LoginRoute
+  '/mission-vision': typeof MissionVisionRoute
+  '/operations': typeof OperationsRouteWithChildren
+  '/services': typeof ServicesRoute
+  '/technology': typeof TechnologyRoute
+  '/operations/$module': typeof OperationsModuleRoute
+  '/operations/new-collection': typeof OperationsNewCollectionRoute
+  '/operations/': typeof OperationsIndexRoute
+  '/operations/customer/$id': typeof OperationsCustomerIdRoute
+  '/operations/invoice/$id': typeof OperationsInvoiceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/book-collection': typeof BookCollectionRoute
+  '/contact': typeof ContactRoute
+  '/core-values': typeof CoreValuesRoute
+  '/impact': typeof ImpactRoute
+  '/login': typeof LoginRoute
+  '/mission-vision': typeof MissionVisionRoute
+  '/services': typeof ServicesRoute
+  '/technology': typeof TechnologyRoute
+  '/operations/$module': typeof OperationsModuleRoute
+  '/operations/new-collection': typeof OperationsNewCollectionRoute
+  '/operations': typeof OperationsIndexRoute
+  '/operations/customer/$id': typeof OperationsCustomerIdRoute
+  '/operations/invoice/$id': typeof OperationsInvoiceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/book-collection': typeof BookCollectionRoute
+  '/contact': typeof ContactRoute
+  '/core-values': typeof CoreValuesRoute
+  '/impact': typeof ImpactRoute
+  '/login': typeof LoginRoute
+  '/mission-vision': typeof MissionVisionRoute
+  '/operations': typeof OperationsRouteWithChildren
+  '/services': typeof ServicesRoute
+  '/technology': typeof TechnologyRoute
+  '/operations/$module': typeof OperationsModuleRoute
+  '/operations/new-collection': typeof OperationsNewCollectionRoute
+  '/operations/': typeof OperationsIndexRoute
+  '/operations/customer/$id': typeof OperationsCustomerIdRoute
+  '/operations/invoice/$id': typeof OperationsInvoiceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/book-collection'
+    | '/contact'
+    | '/core-values'
+    | '/impact'
+    | '/login'
+    | '/mission-vision'
+    | '/operations'
+    | '/services'
+    | '/technology'
+    | '/operations/$module'
+    | '/operations/new-collection'
+    | '/operations/'
+    | '/operations/customer/$id'
+    | '/operations/invoice/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/book-collection'
+    | '/contact'
+    | '/core-values'
+    | '/impact'
+    | '/login'
+    | '/mission-vision'
+    | '/services'
+    | '/technology'
+    | '/operations/$module'
+    | '/operations/new-collection'
+    | '/operations'
+    | '/operations/customer/$id'
+    | '/operations/invoice/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/book-collection'
+    | '/contact'
+    | '/core-values'
+    | '/impact'
+    | '/login'
+    | '/mission-vision'
+    | '/operations'
+    | '/services'
+    | '/technology'
+    | '/operations/$module'
+    | '/operations/new-collection'
+    | '/operations/'
+    | '/operations/customer/$id'
+    | '/operations/invoice/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  BookCollectionRoute: typeof BookCollectionRoute
+  ContactRoute: typeof ContactRoute
+  CoreValuesRoute: typeof CoreValuesRoute
+  ImpactRoute: typeof ImpactRoute
+  LoginRoute: typeof LoginRoute
+  MissionVisionRoute: typeof MissionVisionRoute
+  OperationsRoute: typeof OperationsRouteWithChildren
+  ServicesRoute: typeof ServicesRoute
+  TechnologyRoute: typeof TechnologyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +240,146 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-collection': {
+      id: '/book-collection'
+      path: '/book-collection'
+      fullPath: '/book-collection'
+      preLoaderRoute: typeof BookCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/core-values': {
+      id: '/core-values'
+      path: '/core-values'
+      fullPath: '/core-values'
+      preLoaderRoute: typeof CoreValuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impact': {
+      id: '/impact'
+      path: '/impact'
+      fullPath: '/impact'
+      preLoaderRoute: typeof ImpactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mission-vision': {
+      id: '/mission-vision'
+      path: '/mission-vision'
+      fullPath: '/mission-vision'
+      preLoaderRoute: typeof MissionVisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operations': {
+      id: '/operations'
+      path: '/operations'
+      fullPath: '/operations'
+      preLoaderRoute: typeof OperationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/technology': {
+      id: '/technology'
+      path: '/technology'
+      fullPath: '/technology'
+      preLoaderRoute: typeof TechnologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operations/': {
+      id: '/operations/'
+      path: '/'
+      fullPath: '/operations/'
+      preLoaderRoute: typeof OperationsIndexRouteImport
+      parentRoute: typeof OperationsRoute
+    }
+    '/operations/$module': {
+      id: '/operations/$module'
+      path: '/$module'
+      fullPath: '/operations/$module'
+      preLoaderRoute: typeof OperationsModuleRouteImport
+      parentRoute: typeof OperationsRoute
+    }
+    '/operations/new-collection': {
+      id: '/operations/new-collection'
+      path: '/new-collection'
+      fullPath: '/operations/new-collection'
+      preLoaderRoute: typeof OperationsNewCollectionRouteImport
+      parentRoute: typeof OperationsRoute
+    }
+    '/operations/customer/$id': {
+      id: '/operations/customer/$id'
+      path: '/customer/$id'
+      fullPath: '/operations/customer/$id'
+      preLoaderRoute: typeof OperationsCustomerIdRouteImport
+      parentRoute: typeof OperationsRoute
+    }
+    '/operations/invoice/$id': {
+      id: '/operations/invoice/$id'
+      path: '/invoice/$id'
+      fullPath: '/operations/invoice/$id'
+      preLoaderRoute: typeof OperationsInvoiceIdRouteImport
+      parentRoute: typeof OperationsRoute
+    }
   }
 }
 
+interface OperationsRouteChildren {
+  OperationsModuleRoute: typeof OperationsModuleRoute
+  OperationsNewCollectionRoute: typeof OperationsNewCollectionRoute
+  OperationsIndexRoute: typeof OperationsIndexRoute
+  OperationsCustomerIdRoute: typeof OperationsCustomerIdRoute
+  OperationsInvoiceIdRoute: typeof OperationsInvoiceIdRoute
+}
+
+const OperationsRouteChildren: OperationsRouteChildren = {
+  OperationsModuleRoute: OperationsModuleRoute,
+  OperationsNewCollectionRoute: OperationsNewCollectionRoute,
+  OperationsIndexRoute: OperationsIndexRoute,
+  OperationsCustomerIdRoute: OperationsCustomerIdRoute,
+  OperationsInvoiceIdRoute: OperationsInvoiceIdRoute,
+}
+
+const OperationsRouteWithChildren = OperationsRoute._addFileChildren(
+  OperationsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  BookCollectionRoute: BookCollectionRoute,
+  ContactRoute: ContactRoute,
+  CoreValuesRoute: CoreValuesRoute,
+  ImpactRoute: ImpactRoute,
+  LoginRoute: LoginRoute,
+  MissionVisionRoute: MissionVisionRoute,
+  OperationsRoute: OperationsRouteWithChildren,
+  ServicesRoute: ServicesRoute,
+  TechnologyRoute: TechnologyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
