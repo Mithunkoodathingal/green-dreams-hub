@@ -1,0 +1,3 @@
+import {MapContainer,TileLayer,CircleMarker,useMapEvents} from 'react-leaflet';
+function Pick({onPick}:{onPick:(lat:number,lng:number)=>void}){useMapEvents({click(e){onPick(e.latlng.lat,e.latlng.lng)}});return null;}
+export default function HouseholdMap({lat,lng,onPick}:{lat?:number|undefined;lng?:number|undefined;onPick:(lat:number,lng:number)=>void}){return <MapContainer center={[lat??11.2588,lng??75.7804]} zoom={14} className="map-container" key={`${lat}-${lng}`}><TileLayer attribution='&copy; OpenStreetMap contributors' url={import.meta.env['VITE_MAP_TILE_URL']||'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'}/><Pick onPick={onPick}/>{lat!==undefined&&lng!==undefined&&<CircleMarker center={[lat,lng]} radius={9}/>}</MapContainer>}

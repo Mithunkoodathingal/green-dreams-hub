@@ -1,0 +1,8 @@
+# Green Dreams frontend
+- [x] Build branded public pages and validated collection/enquiry preview forms.
+- [x] Build proposed Django API contract and isolated demo data adapter.
+- [x] Build demo customer, QR, collection, evidence, invoice, payment, ledger, and basic administration flows.
+- [x] Add multi-record IndexedDB queue and guarded offline PWA support; published offline behavior remains unverified.
+- [x] Verify public/workspace navigation, collection-to-invoice-to-payment flow, photo/location guards, financial tests, and desktop/phone layouts.
+- [ ] Connect production Django authentication, endpoints, payment verification and messaging (blocked: Django service URL and endpoints not supplied).
+- [ ] Complete scoped agent maps, assignments, profile editing, accounting statements, review approvals, and per-record synchronization against agreed Django endpoints (blocked: contracts not supplied; details in DJANGO_INTEGRATION.md).

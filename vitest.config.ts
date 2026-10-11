@@ -1,9 +1,10 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import {VitePWA} from "vite-plugin-pwa";
 import path from "node:path";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), VitePWA({devOptions:{enabled:false}})],
   test: {
     environment: "jsdom",
     globals: true,
