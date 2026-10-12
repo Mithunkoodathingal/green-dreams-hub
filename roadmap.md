@@ -1,4 +1,6 @@
 # Green Dreams frontend
+- [x] Isolate website invoice and QR-card printouts from search fields and page chrome.
+- [ ] Hide the published Lovable badge globally (blocked: badge-setting approval declined).
 - [x] Build branded public pages and validated collection/enquiry preview forms.
 - [x] Build proposed Django API contract and isolated demo data adapter.
 - [x] Build demo customer, QR, collection, evidence, invoice, payment, ledger, and basic administration flows.
