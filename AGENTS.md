@@ -16,3 +16,4 @@
 - Never approve evidence or gateway payments in the browser; only Django responses can establish authoritative verification.
 - Queue offline collections with immutable client transaction identifiers and retained evidence so reconnect retries can be idempotent.
 - Register generated offline service workers only through one guarded production wrapper to avoid stale editor previews.
+- Mark invoice and QR card print targets with print-document and isolate those targets in print media so surrounding controls and injected page chrome cannot enter printouts.
