@@ -5,4 +5,4 @@
 - [x] Add multi-record IndexedDB queue and guarded offline PWA support; published offline behavior remains unverified.
 - [x] Verify public/workspace navigation, collection-to-invoice-to-payment flow, photo/location guards, financial tests, and desktop/phone layouts.
 - [ ] Connect production Django authentication, endpoints, payment verification and messaging (blocked: Django service URL and endpoints not supplied).
-- [ ] Complete scoped agent maps, assignments, profile editing, accounting statements, review approvals, and per-record synchronization against agreed Django endpoints (blocked: contracts not supplied; details in DJANGO_INTEGRATION.md).
+- [ ] Complete scoped agent maps, assignments, profile editing, accounting statements, review approvals, and per-record synchronization against agreed Django endpoints (blocked: contracts not supplied; details in DJANGO_INTEGRATION.md).- [ ] Payments page: show overall collected and total outstanding
