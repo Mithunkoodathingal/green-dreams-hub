@@ -115,6 +115,7 @@
 .footer-contact {display:flex;gap:26px;flex-wrap:wrap;margin-bottom:20px;font-size:13px;font-weight:600;}
 .footer-contact a {display:inline-flex;align-items:center;color:var(--forest);transition:color .15s;}
 .footer-contact a:hover {color:var(--primary);}
+.footer-bottom {padding-top:22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:10px;color:var(--muted-foreground);}
 .contact-cards {display:flex;flex-direction:column;gap:10px;}
 .contact-card {display:flex;align-items:center;gap:15px;padding:15px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--foreground);transition:border-color .15s;}
 .contact-card:hover {border-color:var(--primary);}
