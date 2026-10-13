@@ -3,7 +3,7 @@ import {ClientOnly,Link} from '@tanstack/react-router';
 import type {MapPoint} from './customer-map';
 import {Status} from './ops-ui';
 const CustomerMap=lazy(()=>import('./customer-map'));
-class MapBoundary extends Component<{children:ReactNode},{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}render(){return this.state.failed?<p className="notice">The map could not load. Use the list below.</p>:this.props.children;}}
+class MapBoundary extends Component<{children:ReactNode},{failed:boolean}>{override state={failed:false};static getDerivedStateFromError(){return {failed:true};}override render(){return this.state.failed?<p className="notice">The map could not load. Use the list below.</p>:this.props.children;}}
 /** Map with legend and a list fallback (customers without coordinates, or if tiles fail). */
 export function MapPanel({points,missing,demo}:{points:MapPoint[];missing:{id:string;name:string;stateText:string}[];demo:boolean}){
  return <div>
