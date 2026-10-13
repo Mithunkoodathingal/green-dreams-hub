@@ -20,7 +20,7 @@ describe('QR lookup',()=>{
 });
 describe('hierarchy validation',()=>{
  it('rejects ward from another panchayath and route not covering ward',()=>{expect(validatePlacement(d,{panchayathId:'p1',wardId:'w3',routeId:'r2'})['wardId']).toBeTruthy();expect(validatePlacement(d,{panchayathId:'p1',wardId:'w1',routeId:'r2'})['routeId']).toBeTruthy();expect(validatePlacement(d,{panchayathId:'p1',wardId:'w2',routeId:'r3'})).toEqual({});});
- it('ward numbers unique per panchayath only',()=>{expect(validateWard(d,{id:'n',panchayathId:'p1',wardNo:'01',location:'X'})['wardNo']).toBeTruthy();expect(validateWard(d,{id:'n',panchayathId:'p2',wardNo:'03',location:'X'})).toEqual({});});
+ it('ward numbers unique per panchayath only',()=>{expect(validateWard(d,{id:'n',panchayathId:'p1',wardNo:'01',location:'X'})['wardNo']).toBeTruthy();expect(validateWard(d,{id:'n',panchayathId:'p2',wardNo:'03',location:'Kallai'})).toEqual({});});
  it('route needs wards within selected panchayaths',()=>{expect(validateRoute(d,{id:'n',name:'New',panchayathIds:['p1'],wardIds:[],agentId:''})['wardIds']).toBeTruthy();expect(validateRoute(d,{id:'n',name:'New',panchayathIds:['p1'],wardIds:['w3'],agentId:''})['wardIds']).toBeTruthy();expect(validateRoute(d,{id:'n',name:'New',panchayathIds:['p1','p2'],wardIds:['w1','w4'],agentId:'a2'})).toEqual({});});
 });
 describe('collection status',()=>{
