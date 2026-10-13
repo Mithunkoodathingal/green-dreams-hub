@@ -23,7 +23,7 @@
 :root {
  --background: oklch(0.986 0.007 92); --foreground: oklch(0.25 0.025 155);
  --card: oklch(1 0 0); --primary: oklch(0.47 0.115 153); --primary-foreground: oklch(0.99 0.003 95);
- --forest: oklch(0.30 0.065 164); --lime: oklch(0.855 0.175 128);
+ --forest: oklch(0.30 0.065 164); --lime: oklch(0.855 0.175 128); --map-pending: oklch(0.70 0.17 50); --map-completed: oklch(0.55 0.14 153); --map-fixed: oklch(0.88 0.17 95);
  --secondary: oklch(0.94 0.035 145); --muted: oklch(0.96 0.008 145); --muted-foreground: oklch(0.52 0.023 155);
  --accent: oklch(0.94 0.035 145); --border: oklch(0.90 0.015 140); --destructive: oklch(0.55 0.19 28);
  --cream: oklch(0.966 0.025 88); --ivory: oklch(0.993 0.008 96); --hero-foreground: oklch(0.99 0.008 100);
@@ -215,6 +215,15 @@
 .qr-card {max-width:330px;border:1px solid var(--border);border-radius:8px;padding:26px;text-align:center;background:var(--card);margin:auto;}
 .qr-card .brand {justify-content:center;}
 .qr-card img.qr {width:210px;height:210px;margin:16px auto;}
+.route-map {height:420px;}
+.map-legend {display:flex;flex-wrap:wrap;gap:8px 18px;font-size:11px;margin-bottom:10px;align-items:center;}
+.map-legend .dot {display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--forest);}
+.dot.pending {background:var(--map-pending);} .dot.completed {background:var(--map-completed);} .dot.fixed {background:var(--map-fixed);}
+.check-list {display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto;}
+.check-list .check {display:flex;align-items:center;gap:8px;font-weight:400;font-size:12px;padding:7px 11px;border:1px solid var(--border);border-radius:6px;background:var(--card);}
+.report-filters {display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+.report-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;}
+a.activity {color:inherit;}
 .map-container {height:320px;width:100%;border-radius:6px;border:1px solid var(--border);overflow:hidden;}
 .login-page {min-height:100vh;background:var(--cream);display:grid;grid-template-columns:1fr 1fr;}
 .login-brand {background:var(--forest);padding:70px;color:var(--hero-foreground);display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
