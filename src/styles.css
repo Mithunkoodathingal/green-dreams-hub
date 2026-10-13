@@ -115,6 +115,13 @@
 .footer-contact {display:flex;gap:26px;flex-wrap:wrap;margin-bottom:20px;font-size:13px;font-weight:600;}
 .footer-contact a {display:inline-flex;align-items:center;color:var(--forest);transition:color .15s;}
 .footer-contact a:hover {color:var(--primary);}
+.footer-social {display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px;}
+.footer-social-label {font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-foreground);}
+.footer-social ul {display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:0;padding:0;}
+.footer-social a {display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--forest);border-radius:6px;padding:4px 2px;transition:color .15s;}
+.footer-social a:hover {color:var(--primary);}
+.footer-social a:focus-visible {outline:2px solid var(--primary);outline-offset:2px;}
+.footer-social svg {width:16px;height:16px;flex:none;}
 .footer-bottom {padding-top:22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:10px;color:var(--muted-foreground);}
 .contact-cards {display:flex;flex-direction:column;gap:10px;}
 .contact-card {display:flex;align-items:center;gap:15px;padding:15px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--foreground);transition:border-color .15s;}
