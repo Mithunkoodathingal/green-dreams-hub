@@ -7,3 +7,6 @@ export function calculateTotals(lines: CollectionLine[], cgstRate = 9, sgstRate 
 }
 export const money = (n: number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
 export function paymentStatus(total: number, paid: number) {return paid >= total ? 'Paid' : paid > 0 ? 'Partially Paid' : 'Pending';}
+
+/** Customer-level totals across every invoice of one customer. Each invoice's balance is computed first, then summed. */
+export function customerTotals(collections:{customerId:string;net:number;paid:number}[],customerId:string){const own=collections.filter(c=>c.customerId===customerId);const r=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;return {invoices:own.length,billed:r(own.reduce((s,c)=>s+c.net,0)),paid:r(own.reduce((s,c)=>s+c.paid,0)),outstanding:r(own.reduce((s,c)=>s+Math.max(0,c.net-c.paid),0))};}

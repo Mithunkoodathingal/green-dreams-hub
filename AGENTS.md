@@ -17,3 +17,7 @@
 - Queue offline collections with immutable client transaction identifiers and retained evidence so reconnect retries can be idempotent.
 - Register generated offline service workers only through one guarded production wrapper to avoid stale editor previews.
 - Mark invoice and QR card print targets with print-document and isolate those targets in print media so surrounding controls and injected page chrome cannot enter printouts.
+- Apply role visibility through scopeData/can in src/lib/access.ts and keep the full workspace (raw) only for permitted admin writes, so every module shares one scoping rule that Django can mirror server-side.
+- Keep hierarchy validation and collection-cycle status in src/lib/hierarchy.ts as pure functions so forms, tests and future backend data use identical rules.
+- Report KPIs, breakdowns and exports must all come from filterReport so filtered figures always agree.
+- Gate deferred photo/GPS verification behind FEATURES in src/lib/features.ts rather than deleting it.
