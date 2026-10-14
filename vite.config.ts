@@ -17,7 +17,6 @@ export default defineConfig({
         manifest: false,
         workbox: {
           globPatterns: ["**/*.{js,css,png,jpg,woff2}"],
-          globIgnores: ["**/green-dreams-logo.png"],
           navigateFallback: null,
           runtimeCaching: [
             {
