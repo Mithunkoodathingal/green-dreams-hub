@@ -1,6 +1,7 @@
 # Green Dreams frontend
-- [ ] Add a minimal read-only Django workspace endpoint and backend tests using the supplied source; deliver an installable patch (deployment to the user's LAN server remains external).
-- [ ] Adapt live workspace screens to the real accounts/geography-only contract; keep unsupported workflows unavailable and verify frontend tests.
+- [x] Add a minimal read-only Django workspace endpoint; 11 backend tests, system checks and Python compilation pass; clean installable patch ZIP delivered.
+- [x] Adapt live workspace screens to the real accounts/geography-only contract; unsupported workflows unavailable; 40 frontend tests and automatic compilation pass; mocked A/SA dashboard/direct-form checks pass.
+- [ ] Apply the supplied Django patch and verify real LAN login/workspace flow (blocked: user's running server is outside this environment; exact production DRF/PostgreSQL execution remains unverified).
 - [x] Improve the live workspace missing-endpoint error; clear stale data on failed refresh; 38 frontend tests pass and mocked Collection Agent 404/retry screen verified.
 - [x] Set VITE_DJANGO_API_URL=http://127.0.0.1:8000 (no /api); browser-verified sign-in enabled and CSRF request address; 14 API tests passed.
 - [ ] Verify real Django sign-in (blocked: 127.0.0.1:8000 is unreachable from the preview sandbox; local browser must reach Django and permit cross-origin requests).
