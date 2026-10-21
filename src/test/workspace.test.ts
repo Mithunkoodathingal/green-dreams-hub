@@ -9,11 +9,20 @@ afterEach(()=>{vi.unstubAllGlobals();vi.clearAllMocks();});
 
 describe('Live workspace integration',()=>{
  it('requests the workspace with session cookies and returns only the server response',async()=>{
-  const response={customers:[],collections:[],payments:[],panchayathUsers:[],masters:{categories:[],brands:[],panchayaths:[],wards:[],routes:[],agents:[],rates:[]},audit:[],settings:{cgst:0,sgst:0,rate:0,distance:0}};
+  const response={schemaVersion:1,capabilities:{geography:false,operations:false},scope:{status:'unassigned',reason:'Assignments unavailable'},geography:{panchayaths:[],wards:[]}};
   vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(response),{status:200})));
   await expect(loadStore()).resolves.toEqual(response);
   expect(fetch).toHaveBeenCalledExactlyOnceWith('https://api.test/api/workspace/',expect.objectContaining({method:'GET',credentials:'include'}));
   expect(openDB).not.toHaveBeenCalled();
+ });
+ it('rejects unsupported operational data instead of inventing a store',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({schemaVersion:1,capabilities:{geography:true,operations:true},geography:{panchayaths:[],wards:[]}}),{status:200})));
+  await expect(loadStore()).rejects.toThrow();
+  expect(openDB).not.toHaveBeenCalled();
+ });
+ it('rejects geography exposure for an unassigned role',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({schemaVersion:1,capabilities:{geography:true,operations:false},scope:{status:'unassigned',reason:null},geography:{panchayaths:[],wards:[]}}),{status:200})));
+  await expect(loadStore()).rejects.toThrow();
  });
  it('keeps a missing workspace unavailable rather than substituting demo data',async()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>new Response('Not Found',{status:404})));
