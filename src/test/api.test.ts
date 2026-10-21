@@ -1,11 +1,12 @@
 import {describe,it,expect,beforeEach,afterEach,vi} from 'vitest';
-import {djangoRequest,login,logout,currentSession,ApiError,roleFromCode} from '@/lib/api';
-import {listPanchayaths,listWards,createPanchayath,createWard,mapWard,mapPanchayath,type ServerPanchayath,type ServerWard} from '@/lib/geography';
 
-vi.mock('@/lib/api',async importOriginal=>{
- const actual=await importOriginal<typeof import('@/lib/api')>();
- return {...actual,apiBase:'https://api.test',isDemo:false};
-});
+// Live mode: point the API client at a test host before the modules load.
+import.meta.env['VITE_DJANGO_API_URL'] = 'https://api.test';
+
+const {djangoRequest,login,logout,currentSession,ApiError,roleFromCode} = await import('@/lib/api');
+const {listPanchayaths,listWards,createPanchayath,createWard,mapWard,mapPanchayath} = await import('@/lib/geography');
+type ServerPanchayath = import('@/lib/geography').ServerPanchayath;
+type ServerWard = import('@/lib/geography').ServerWard;
 
 const samplePanchayath:ServerPanchayath={id:'6b7f08bd-5e4a-49e7-a917-69e0cf27b3f2',name:'Perambra',code:'PER',district:'Kozhikode',state:'Kerala',is_active:true,wards:[{id:'f4cd2d6d-cd8f-48ce-9af4-a142a8f42237',panchayath:'6b7f08bd-5e4a-49e7-a917-69e0cf27b3f2',number:1,location_name:'Town Centre',is_active:true}]};
 const sampleWard:ServerWard=samplePanchayath.wards![0]!;
