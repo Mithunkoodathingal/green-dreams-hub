@@ -60,4 +60,7 @@ IDs are strings. Money, weight, rates and coordinates are numbers. Dates are dat
 
 ## Verification and remaining blockers
 
-Test results will be recorded after execution. No backend files were changed, no DRF endpoint was implemented and no backend tests can run without the Django source. Authenticated live browser verification remains blocked by LAN reachability; mocked frontend checks do not establish real server authorization.
+- Frontend suite: **38/38 tests passed** across six files, including seven new workspace/context regressions and existing authentication/CSRF/role tests.
+- Latest automatic preview compilation: **build OK**. No manual production build or separate typecheck was run; automatic preview compilation is not a claim of a separate typecheck pass.
+- Playwright with explicitly mocked session/workspace responses: Collection Agent gets the unavailable screen after 404 and retry, no new-collection action or demo records appear, and no page exceptions occurred. This is simulated integration evidence only.
+- No backend files were changed, no DRF endpoint was implemented and no backend tests can run without the Django source. Authenticated live browser verification remains blocked by LAN reachability; mocked frontend checks do not establish real server authorization.
