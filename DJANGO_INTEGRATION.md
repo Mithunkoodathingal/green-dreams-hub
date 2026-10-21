@@ -1,39 +1,74 @@
-# Green Dreams integration boundary
+# Green Dreams ↔ Django integration
 
-This delivery is a frontend demonstration. No competing database or authentication service has been provisioned. With no `VITE_DJANGO_API_URL`, an isolated IndexedDB demo adapter supplies clearly labelled illustrative records. Demo sign-in is not production authentication.
+Status legend: **[verified]** = confirmed in backend source (audit, Oct 2026); **[proposed]** = frontend contract, not yet implemented in the backend; **[demo]** = IndexedDB preview only.
 
-## Proposed contract (confirm with the Django team before live use)
-- Browser uses credentialed HTTPS requests. Django must configure CORS, CSRF protection, secure HttpOnly cookies, rate limiting, input validation and object-level permissions.
-- `GET /auth/me/` returns `{id, name, role, expiresAt}` (expiry is Unix milliseconds).
-- `POST /auth/login/` accepts email/password; `POST /auth/logout/` terminates the session.
-- `GET /workspace/` returns the typed `StoreData` shape, scoped to the authenticated staff member. Never return the complete organization dataset to restricted roles.
-- `POST /public/enquiries/` and `/public/collection-requests/` store validated owner-visible requests. Submission does not confirm pickup. Owner notification is not configured.
-- Customer, master-data, rates, invoices, payments and review endpoints must implement dedicated read/create/update actions; the whole-workspace demo save must not be used in production.
+## Verified endpoints (Phases 1 & 2)
 
-## Unfinished production boundaries
-- Production customer editing and master-data writes need agreed endpoints; current demo writes are deliberately blocked outside demo mode rather than implying success.
-- Collection photo transport requires multipart uploads or a signed upload contract. JSON serialization is not suitable for Blob evidence. Backend must associate photos, device GPS, timestamps and immutable idempotency keys.
-- Offline queue is implemented and retains multiple records and photos. Actual per-record synchronization, server conflict responses, photo upload dependencies and retry acknowledgements require Django integration. The existing retry control fails explicitly without a service and retains records.
-- Django computes evidence proximity, controls exception review, and returns authoritative invoice identifiers and totals. The browser never approves evidence.
+All verified endpoints live under `/api`:
+
+| Endpoint | Methods | Auth | Status |
+|---|---|---|---|
+| `/api/health/` | GET | Public | [verified] `{status:'ok'}` |
+| `/api/auth/csrf/` | GET/POST | Public | [verified] sets readable `csrftoken` cookie |
+| `/api/auth/login/` | POST | Public | [verified] email+password, sets session cookie |
+| `/api/auth/me/` | GET | Session | [verified] 401 when unauthenticated |
+| `/api/auth/logout/` | POST | Session | [verified] 204 on success |
+| `/api/panchayaths/` | GET/POST | GET: `IsAuthenticated`; POST: `IsAdminUser` | [verified] |
+| `/api/wards/` | GET/POST | GET: `IsAuthenticated`; POST: `IsAdminUser` | [verified] filter `?panchayath=<uuid>` |
+
+Field shapes (from `geography/serializers.py`):
+- Panchayath: `{id: uuid, name, code (unique), district, state, is_active, wards: [...read-only nested], created_at, updated_at}`
+- Ward: `{id: uuid, panchayath: uuid, number (int ≥ 1, unique per Panchayath), location_name, is_active, created_at, updated_at}`
+- Frontend mapping: `is_active→status`, `number→wardNo`, `location_name→location`, `panchayath→panchayathId`. Nested ward arrays are read-only; the frontend never posts them.
+- No update/delete endpoints exist for geography. Do not build edit/deactivate UI against them.
+
+Authentication details:
+- Session cookie auth with CSRF. The frontend fetches `/api/auth/csrf/` before every unsafe request and sends `X-CSRFToken`. Backend must keep the `csrftoken` cookie readable (not HttpOnly) and allow credentialed CORS from the frontend origin.
+- Login returns the authenticated user; `is_staff` controls admin write permissions. Do **not** mark all users `is_staff` — keep `IsAdminUser` meaningful.
+- Backend role codes map to frontend labels: `SA→Super Admin`, `M→Manager`, `A→Collection Agent`, `P→Panchayath User`. Unknown codes are rejected, never guessed.
+- Session response contract expected by the frontend: `{id, name, role, expiresAt}` (Unix milliseconds), optionally `agentId` / `panchayathId` for scoped roles. If the backend session serializer does not yet return this exact shape, align it — the frontend validates strictly and rejects malformed sessions rather than rendering false data.
+- 401 handling: `/auth/me/` 401 = signed out (redirect to login). Any other failure (network, 5xx, bad shape) is shown as a server error with retry — never silently treated as signed out.
+
+Frontend wiring (Phase 1 & 2):
+- `src/lib/api.ts` — `djangoRequest` (CSRF, credentials, 204, DRF field-error parsing, network errors as status 0), `login/logout/currentSession`, role-code mapping.
+- `src/lib/geography.ts` — validated list/create functions and field mappers for Panchayaths and Wards.
+- `src/components/ops-geography.tsx` — live Panchayaths/Wards modules with loading, error + retry, create forms (client validation mirrors the serializer: name/code/district/state; ward number ≥ 1 with parent Panchayath), and honest 403 surfacing for non-staff users. Used only when Django is connected; demo mode keeps the IndexedDB modules untouched.
+
+## Proposed endpoints (Phases 3+ — not yet in the backend)
+
+The frontend already calls these paths in live mode; the backend must implement them before the corresponding modules leave demo mode:
+
+- `GET /api/workspace/` — typed `StoreData` scoped to the authenticated staff member. Never return the full organization dataset to restricted roles.
+- `POST /api/customers/`, `POST /api/collections/` (header `Idempotency-Key: <clientId>`), `POST /api/payments/` (idempotency key), `POST /api/sync/` — offline queue flush.
+- `POST /api/public/enquiries/`, `POST /api/public/collection-requests/` — public forms. Submission does not confirm pickup; owner notification is not configured.
+- Customer, rates, invoices, payments, review, QR lookup (`gd:household:GD-QR-…` opaque token) and export endpoints need dedicated read/create/update actions. The whole-workspace demo save must not be used in production.
+
+## Standing rules
+
+- Django is the only authoritative backend: authentication, profiles, authorization, transactions, financial verification, evidence proximity, invoice identifiers and totals. The browser never approves evidence or gateway payments.
+- Demo records live only in the IndexedDB adapter and are clearly labelled illustrative. Demo sign-in is not production authentication.
 - Rates need effective-date, area, customer-type and service-type resolution. The default ₹45/kg is illustrative, not a company price. Default tax percentages are 9% CGST and 9% SGST, configurable for demo estimates.
-- Staff profiles are required; profile editing, avatar upload and role/area assignments require dedicated permission-protected Django endpoints. Roles must not be writable through ordinary profile edits.
-- Razorpay initiation, signed callback/webhook verification, WhatsApp Business sharing, password recovery and production session lifecycle require the Django team’s contracts. Manual demo payments do not represent gateway success.
-- Administrative hierarchy and maps have basic frontend selection; scoped multi-area agent assignments and a navigable customer-pin agent map remain to be integrated.
+- Collection photo transport requires multipart uploads or a signed upload contract; JSON serialization is not suitable for Blob evidence. Backend must associate photos, device GPS, timestamps and immutable idempotency keys.
+- Offline queue retains multiple records and photos. Per-record synchronization, conflict responses, photo upload dependencies and retry acknowledgements require the `/api/sync/` contract. The retry control fails explicitly without a service and retains records.
+- Staff profiles are required; profile editing, avatar upload and role/area assignments need dedicated permission-protected endpoints. Roles must not be writable through ordinary profile edits.
+- Razorpay initiation, signed callback/webhook verification, WhatsApp Business sharing, password recovery and production session lifecycle require backend contracts. Manual demo payments do not represent gateway success.
+- WhatsApp: current build uses click-to-chat only. Automated delivery needs a provider (Twilio/Interakt/WATI), approved templates and backend credentials.
+- Photo/GPS verification is deferred (`FEATURES.photoVerification=false`).
 - Reports offer filtered collection CSV and customer ledger export. Formal monthly consolidated statements, cancellation workflows and authoritative running ledger entries require agreed accounting endpoints.
 
-## Offline PWA
-The service worker is generated by vite-plugin-pwa, with a single guarded registration wrapper. It never registers in dev, iframe or Lovable previews. Production navigation uses NetworkFirst. Offline app-shell behavior and installed-app caching must be tested after publication; no offline availability is promised in the editor.
+## Role, hierarchy and routing model (proposed)
 
-## Validation performed
-- Navigation and financial unit tests.
-- Browser flow: demo entry → identify household → weight entry → mandatory photo guard → local photo save → provisional invoice → partial cash payment → queue retry retains record.
-- Public form validation explicitly shows that demo requests are not submitted.
-
-## Oct 2026 role, hierarchy and routing additions (proposed)
-- Models: Panchayath; Ward(FK panchayath, ward_no unique per panchayath, location); Route(M2M wards, M2M panchayaths, FK agent); Customer(FK panchayath, FK ward, FK route; validate ward∈panchayath and route covers ward); PanchayathUser(FK panchayath, unique username/mobile/email, no browser-set passwords).
+- Models: Panchayath **[verified]**; Ward(FK panchayath, number unique per panchayath, location_name) **[verified]**; Route(M2M wards, M2M panchayaths, FK agent); Customer(FK panchayath, FK ward, FK route; validate ward∈panchayath and route covers ward); PanchayathUser(FK panchayath, unique username/mobile/email, no browser-set passwords) — all **[proposed]**.
 - Collections snapshot panchayath/ward/route/agent IDs and names, and keep the client idempotency key.
 - Enforce scoping server-side for every endpoint and export: agents = assigned routes + own collections; Panchayath Users = assigned Panchayath only; customer CSV only for Super Admin/Manager; agent collection export only for the current IST day.
-- QR lookup endpoint must accept the opaque token (gd:household:GD-QR-…) and return only fields the caller may see.
-- Collection status (pending/completed/fixed) may be computed server-side using the same weekly/monthly rule in src/lib/hierarchy.ts.
-- WhatsApp: current build uses click-to-chat only. Automated delivery needs a provider (Twilio/Interakt/WATI), approved templates and backend credentials.
-- Photo/GPS verification is deferred (FEATURES.photoVerification=false).
+- Collection status (pending/completed/fixed) may be computed server-side using the same weekly/monthly rule in `src/lib/hierarchy.ts`.
+
+## Offline PWA
+
+The service worker is generated by vite-plugin-pwa, with a single guarded registration wrapper. It never registers in dev, iframe or Lovable previews. Production navigation uses NetworkFirst. Offline app-shell behavior and installed-app caching must be tested after publication; no offline availability is promised in the editor.
+
+## Verification performed (Phases 1 & 2)
+
+- Unit tests (`src/test/api.test.ts`): CSRF fetch before unsafe requests, `credentials: 'include'`, `/api/auth/login/` body and role-code mapping, 401→null vs 5xx→throw on `/auth/me/`, 204 logout, DRF field-error extraction, network failure as status 0, geography list/filter/create payloads, paginated envelope, malformed-payload rejection.
+- Full typecheck and test suite pass.
+- **Blocked:** live browser verification against a running Django instance — no backend was reachable from this environment (`/api/health/` connection refused). Run the app with `VITE_DJANGO_API_URL` pointing at a local Django server and confirm: sign in/out, session persistence across reload, Panchayath list/create (staff) and 403 (non-staff), Ward list with `?panchayath=` filter and duplicate-number rejection.

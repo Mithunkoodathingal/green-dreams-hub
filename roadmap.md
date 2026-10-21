@@ -6,8 +6,12 @@
 - [x] Build demo customer, QR, collection, evidence, invoice, payment, ledger, and basic administration flows.
 - [x] Add multi-record IndexedDB queue and guarded offline PWA support; published offline behavior remains unverified.
 - [x] Verify public/workspace navigation, collection-to-invoice-to-payment flow, photo/location guards, financial tests, and desktop/phone layouts.
-- [ ] Connect production Django authentication, endpoints, payment verification and messaging (blocked: Django service URL and endpoints not supplied).
-- [ ] Complete scoped agent maps, assignments, profile editing, accounting statements, review approvals, and per-record synchronization against agreed Django endpoints (blocked: contracts not supplied; details in DJANGO_INTEGRATION.md).- [x] Payments page: show overall collected and total outstanding
-
+- [x] Payments page: show overall collected and total outstanding.
 - [x] Role dashboards, route assignment/map, collection status, hierarchy, Panchayath Users, export limits, report filters, customer payment totals, WhatsApp invoice, deferred photo/GPS (demo data).
-- [ ] Server-side enforcement of the same roles, QR lookup, credentials for Panchayath Users and WhatsApp Business API (blocked: Django service not supplied).
+- [x] Phase 1: live authentication/session handling against verified Django auth contract (/api/auth/*, role codes, CSRF) — unit-tested; live browser verification blocked (backend not reachable from this environment).
+- [x] Phase 2: Panchayath/Ward live integration (/api/panchayaths/, /api/wards/) with loading/error/retry states — unit-tested; live browser verification blocked (backend not reachable from this environment).
+- [ ] Phase 3: Customer and QR integration (blocked: backend customer/QR endpoints missing; contract in DJANGO_INTEGRATION.md).
+- [ ] Phase 4: Collections, invoices, payments (blocked: backend endpoints missing).
+- [ ] Phase 5: Server-side role/assignment enforcement, agent/panchayath assignment IDs in session (blocked: backend assignment models missing).
+- [ ] Phase 6: Live offline sync, photo/GPS evidence (blocked: backend sync/upload contract missing).
+- [ ] Phase 7: Public enquiry/pickup endpoints, WhatsApp, payment gateway, reports/exports (blocked: backend endpoints missing).
