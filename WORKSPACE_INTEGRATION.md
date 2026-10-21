@@ -4,9 +4,9 @@
 
 - The user reports successful local Django login as a Collection Agent and a 404 from `GET http://192.168.29.137:8000/api/workspace/`.
 - `loadStore` in `src/lib/demo-store.ts` calls exactly `/api/workspace/` in live mode. No other endpoint is used to assemble the workspace.
-- No Django Python source, URL configuration, views, serializers, models or backend tests are present in this checkout or the current upload. The upload contains the request only.
+- The follow-up upload `green-dreams-backend-main.zip` provides current Django source, safely inspected under `/tmp`. It contains accounts, core and geography only. `config/urls.py` mounts auth/core/geography; `core/urls.py` originally exposed health only. No workspace-equivalent endpoint, operational records or assignment models exist.
 - A connection attempt to the LAN server's `/api/health/` timed out from this environment. An HTTP API cannot reveal its underlying models or permission implementation even if reachable.
-- Earlier claims marked “verified” in `DJANGO_INTEGRATION.md` are historical audit notes, not confirmation of the current backend. No equivalent implemented workspace endpoint can be confirmed in this investigation.
+- Current source confirms auth and geography routes, and confirms the workspace gap. Logout currently returns JSON with HTTP 200, not the previously documented 204. Auth implementation is left unchanged.
 
 ## Current frontend response contract (not a confirmed backend response)
 
@@ -58,9 +58,20 @@ IDs are strings. Money, weight, rates and coordinates are numbers. Dates are dat
 - `AGENTS.md`, `DJANGO_INTEGRATION.md`, `roadmap.md`: recorded integration boundary and blockers.
 - `src/lib/api.ts`, login, CSRF retrieval/header, session mapping and logout are unchanged.
 
+## Implemented reduced live contract and backend patch
+
+- `src/lib/workspace.ts` strictly validates `{schemaVersion:1, capabilities:{geography:boolean,operations:false}, scope:{status:'organization'|'unassigned',reason:string|null}, geography:{panchayaths:ServerPanchayath[],wards:ServerWard[]}}`. The full StoreData contract above remains demo-only and is not filled with fabricated live defaults.
+- `src/components/live-workspace.tsx` renders real SA/M service areas and an unassigned A/P state; operational pages and direct customer/collection/invoice URLs stay visibly unavailable. No live financial KPI or activity chart is calculated from missing models.
+- Backend patch: new `core/workspace.py`, updated `core/urls.py`, updated `geography/views.py`, new `core/test_workspace.py` and isolated test settings/URLs. Delivered separately for the user's existing Django checkout; no backend is hosted or migrated in Lovable.
+- DRF session auth, read-only GET, no-store; persisted SA/M roles read active organization geography under the approved product role rules. A/P receive no geography because assignment models do not exist. Unknown roles fail closed even if staff. Existing geography GETs share this rule so they cannot bypass workspace scope. Active nested ward filtering is corrected.
+- No customer/collection/invoice/payment/settings/analytics data keys are returned. Existing geography write permissions, auth views, CSRF, logout, CORS, requirements and production settings are unchanged.
+
 ## Verification and remaining blockers
 
-- Frontend suite: **38/38 tests passed** across six files, including seven new workspace/context regressions and existing authentication/CSRF/role tests.
+- Frontend suite: **40/40 tests passed** across six files, including contract validation, no demo fallback and stale-data regression tests.
 - Latest automatic preview compilation: **build OK**. No manual production build or separate typecheck was run; automatic preview compilation is not a claim of a separate typecheck pass.
 - Playwright with explicitly mocked session/workspace responses: Collection Agent gets the unavailable screen after 404 and retry, no new-collection action or demo records appear, and no page exceptions occurred. This is simulated integration evidence only.
-- No backend files were changed, no DRF endpoint was implemented and no backend tests can run without the Django source. Authenticated live browser verification remains blocked by LAN reachability; mocked frontend checks do not establish real server authorization.
+- Follow-up Playwright checks of the reduced success contract: A and SA dashboards render, direct new-collection URLs show unavailable instead of a form, and no page exceptions occur. Backend authorization is independently covered by Django session tests, not established by these mocked UI checks.
+- Django: **11/11 tests passed** with actual session cookies, CSRF enforcement, unknown-role denial, A/P scoping including alternative geography paths, SA/M real data, exact contract and logout revocation. System checks and Python compilation pass under isolated SQLite settings; no production database is touched.
+- Test environment: Django 5.2.18, DRF 3.16.1. Supplied production requirements pin DRF 3.18.3; exact production dependency and PostgreSQL execution remain unverified. Frontend separate typecheck was not run (automatic preview compilation succeeds).
+- User must apply the separate patch to their Django checkout and restart the LAN server. Production live browser verification remains blocked by LAN reachability; no GitHub push or deployment has been performed. Operations and assignment models remain unimplemented by design.
