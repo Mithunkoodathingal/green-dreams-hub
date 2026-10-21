@@ -36,7 +36,7 @@ export function LivePanchayaths(){
   setErrors(errs);if(Object.keys(errs).length)return;
   setBusy(true);
   try{await createPanchayath({name:draft.name.trim(),code:draft.code.trim(),district:draft.district.trim(),state:draft.state.trim()});toast.success('Panchayath saved to the company server');setDraft(null);await reload();}
-  catch(err){if(err instanceof ApiError){setErrors(err.fieldErrors);setErrors(f=>({...f,...err.fieldErrors}));if(!Object.keys(err.fieldErrors).length)setErrors({name:err.message});else toast.error(err.message);}else{toast.error('Unable to save Panchayath.');}}
+  catch(err){if(err instanceof ApiError){if(Object.keys(err.fieldErrors).length){setErrors(err.fieldErrors);toast.error(err.message);}else setErrors({name:err.message});}else{toast.error('Unable to save Panchayath.');}}
   finally{setBusy(false);}}
  return <>
   <Title title="Panchayaths" subtitle="Live records from the company server. Creating records requires an authorised staff account.">{manage&&<Button onClick={()=>{setErrors({});setDraft({name:'',code:'',district:'Kozhikode',state:'Kerala'});}}><Plus/>Add Panchayath</Button>}</Title>
