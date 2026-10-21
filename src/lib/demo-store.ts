@@ -1,5 +1,5 @@
 import {openDB} from 'idb';
-import {isDemo,djangoRequest} from './api';
+import {isDemo,djangoRequest,ApiError} from './api';
 import {calculateTotals, type CollectionLine} from './finance';
 export type {CollectionLine} from './finance';
 
@@ -62,7 +62,16 @@ export function buildSeed(now=Date.now()):StoreData{
 }
 const KEY='data-v2';
 async function db(){return openDB('green-dreams-preview',1,{upgrade(db){db.createObjectStore('workspace');}});}
-export async function loadStore():Promise<StoreData>{if(!isDemo)return djangoRequest('/api/workspace/');const d=await db();const saved=await d.get('workspace',KEY) as StoreData|undefined;if(saved)return saved;const seed=buildSeed();await d.put('workspace',seed,KEY);return structuredClone(seed);}
+export async function loadStore():Promise<StoreData>{
+ if(!isDemo){
+  try{return await djangoRequest<StoreData>('/api/workspace/');}
+  catch(e){
+   if(e instanceof ApiError&&e.status===404)throw new ApiError(404,'The company server does not provide the workspace service (/api/workspace/). Sign-in is working, but operational records are unavailable until Django provides this service. No demo records have been loaded.',e.fieldErrors);
+   throw e;
+  }
+ }
+ const d=await db();const saved=await d.get('workspace',KEY) as StoreData|undefined;if(saved)return saved;const seed=buildSeed();await d.put('workspace',seed,KEY);return structuredClone(seed);
+}
 export async function saveStore(data:StoreData){if(!isDemo)throw new Error('Production writes must use a dedicated Django endpoint.');const d=await db();await d.put('workspace',data,KEY);}
 export async function saveCustomer(customer:Customer){if(!isDemo)return djangoRequest<Customer>('/api/customers/',{method:'POST',body:JSON.stringify(customer)});const d=await loadStore();const idx=d.customers.findIndex(c=>c.id===customer.id);if(idx>=0)d.customers[idx]=customer;else d.customers.unshift(customer);d.audit.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),action:`Saved customer ${customer.id}`,actor:'Preview User'});await saveStore(d);return customer;}
 /** Idempotent on clientId: repeated taps or retries never create a second record. */

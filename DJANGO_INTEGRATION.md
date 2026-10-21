@@ -1,5 +1,7 @@
 # Green Dreams ↔ Django integration
 
+> Current workspace investigation (21 October 2026): local login succeeds according to the user, but `/api/workspace/` returns 404. Django source is absent from this checkout, so historical “verified” labels below are not a current-source audit. See `WORKSPACE_INTEGRATION.md` for exact frontend requirements, required server scoping and the blocked endpoint resolution. No equivalent implemented workspace endpoint has been confirmed.
+
 Status legend: **[verified]** = confirmed in backend source (audit, Oct 2026); **[proposed]** = frontend contract, not yet implemented in the backend; **[demo]** = IndexedDB preview only.
 
 ## Verified endpoints (Phases 1 & 2)
