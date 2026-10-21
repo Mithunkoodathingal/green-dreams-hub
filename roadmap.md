@@ -1,5 +1,6 @@
 # Green Dreams frontend
-- [ ] Resolve live workspace 404 and add backend authentication/scoping/contract tests (blocked: current Django source is not available and LAN server is unreachable from this environment).
+- [ ] Add a minimal read-only Django workspace endpoint and backend tests using the supplied source; deliver an installable patch (deployment to the user's LAN server remains external).
+- [ ] Adapt live workspace screens to the real accounts/geography-only contract; keep unsupported workflows unavailable and verify frontend tests.
 - [x] Improve the live workspace missing-endpoint error; clear stale data on failed refresh; 38 frontend tests pass and mocked Collection Agent 404/retry screen verified.
 - [x] Set VITE_DJANGO_API_URL=http://127.0.0.1:8000 (no /api); browser-verified sign-in enabled and CSRF request address; 14 API tests passed.
 - [ ] Verify real Django sign-in (blocked: 127.0.0.1:8000 is unreachable from the preview sandbox; local browser must reach Django and permit cross-origin requests).
