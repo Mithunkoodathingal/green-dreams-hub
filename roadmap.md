@@ -1,4 +1,5 @@
 # Green Dreams frontend
+- [ ] Set the Django base address and verify sign-in availability; real sign-in requires Django reachable from the browser.
 - [x] Isolate website invoice and QR-card printouts from search fields and page chrome.
 - [ ] Hide the published Lovable badge globally (blocked: badge-setting approval declined).
 - [x] Build branded public pages and validated collection/enquiry preview forms.
