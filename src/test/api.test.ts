@@ -4,6 +4,7 @@ import {describe,it,expect,beforeEach,afterEach,vi} from 'vitest';
 import.meta.env['VITE_DJANGO_API_URL'] = 'https://api.test';
 
 const {djangoRequest,login,logout,currentSession,ApiError,roleFromCode} = await import('@/lib/api');
+type ApiErrorT = InstanceType<typeof ApiError>;
 const {listPanchayaths,listWards,createPanchayath,createWard,mapWard,mapPanchayath} = await import('@/lib/geography');
 type ServerPanchayath = import('@/lib/geography').ServerPanchayath;
 type ServerWard = import('@/lib/geography').ServerWard;
@@ -78,15 +79,15 @@ describe('Django API client (verified /api contract)',()=>{
   }));
   const err=await djangoRequest('/api/wards/',{method:'POST',body:'{}'}).catch(e=>e);
   expect(err).toBeInstanceOf(ApiError);
-  expect((err as ApiError).status).toBe(400);
-  expect((err as ApiError).fieldErrors['number']).toContain('already exists');
+  expect((err as ApiErrorT).status).toBe(400);
+  expect((err as ApiErrorT).fieldErrors['number']).toContain('already exists');
  });
 
  it('throws a network error (status 0) when the server is unreachable',async()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>{throw new TypeError('fetch failed');}));
   const err=await djangoRequest('/api/panchayaths/').catch(e=>e);
   expect(err).toBeInstanceOf(ApiError);
-  expect((err as ApiError).status).toBe(0);
+  expect((err as ApiErrorT).status).toBe(0);
  });
 });
 
