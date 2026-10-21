@@ -1,5 +1,6 @@
 # Green Dreams frontend
-- [ ] Set the Django base address and verify sign-in availability; real sign-in requires Django reachable from the browser.
+- [x] Set VITE_DJANGO_API_URL=http://127.0.0.1:8000 (no /api); browser-verified sign-in enabled and CSRF request address; 14 API tests passed.
+- [ ] Verify real Django sign-in (blocked: 127.0.0.1:8000 is unreachable from the preview sandbox; local browser must reach Django and permit cross-origin requests).
 - [x] Isolate website invoice and QR-card printouts from search fields and page chrome.
 - [ ] Hide the published Lovable badge globally (blocked: badge-setting approval declined).
 - [x] Build branded public pages and validated collection/enquiry preview forms.
