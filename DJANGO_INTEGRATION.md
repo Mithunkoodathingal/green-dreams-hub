@@ -4,6 +4,17 @@ Status legend: **[verified]** = confirmed in backend source (audit, Oct 2026); *
 
 ## Verified endpoints (Phases 1 & 2)
 
+### Route integration update (22 October 2026)
+
+Inspected backend `main` commit `1188a7133333e7fe4e6dae7839ffd8b4ef6e46e5` in Mithunkoodathingal/green-dreams-backend-lovable. This revision now contains operations endpoints; older "proposed/missing" notes below describe the previous audit, not the current repository.
+
+- `POST /api/routes/` creates a route; `PATCH /api/routes/<uuid>/` updates or deactivates it. `GET /api/workspace/` returns persisted scoped routes, agents and geography. Django generates route IDs; updates reuse the existing UUID.
+- Request fields: `name`, `detail` (maximum 200), `status`, `agentId` (empty string clears assignment), `wardIds`, `panchayathIds`. The existing backend derives Panchayaths from wards; the supplied validation patch also checks submitted Panchayaths against those wards, with no schema change.
+- Only Super Admin/Manager can write, through `AdminOrReadOnly`; session cookies and CSRF remain handled by the existing client. `src/lib/routes.ts` is the live mutation adapter. `RoutesModule` retains confirmation, client hierarchy checks and demo behavior but never calls `saveStore` in live mode. Server field errors remain visible; success follows a valid Django acknowledgement, then a fresh workspace read.
+- Backend patch (separate repository): `operations/views.py` validates active agent eligibility, UUID/list input, active parents, exact ward/Panchayath coverage, status, and existing active-customer coverage/deactivation constraints; `operations/test_routes.py` supplies nine route regression tests.
+- Verification: full frontend suite 44/44; full isolated Django operations suite 39/39; preview build OK. Browser sign-in, route PATCH reassignment, POST creation and reload passed against an isolated real Django instance using temporary staff/route fixtures and test-only request forwarding. No page errors. No production data or environment configuration changed.
+- Deployment remains unverified: `192.168.29.137:8000` timed out from this workspace. The Django repository is read-only here; apply the provided patch there and restart Django. No backend commit/push was performed.
+
 All verified endpoints live under `/api`:
 
 | Endpoint | Methods | Auth | Status |
