@@ -21,3 +21,4 @@
 - Keep hierarchy validation and collection-cycle status in src/lib/hierarchy.ts as pure functions so forms, tests and future backend data use identical rules.
 - Report KPIs, breakdowns and exports must all come from filterReport so filtered figures always agree.
 - Gate deferred photo/GPS verification behind FEATURES in src/lib/features.ts rather than deleting it.
+- Route mutations use the dedicated Django adapter in src/lib/routes.ts in live mode; whole-workspace writes remain demo-only to preserve server authorization and authoritative persistence.
