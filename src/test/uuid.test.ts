@@ -16,6 +16,6 @@ describe('newId', () => {
   });
   it('throws a meaningful error with no secure source', () => {
     expect(() => newId({})).toThrow(SecureRandomUnavailableError);
-    expect(() => newId(undefined)).toThrow(/secure record IDs/);
+    expect(() => newId(null)).toThrow(/secure record IDs/);
   });
 });

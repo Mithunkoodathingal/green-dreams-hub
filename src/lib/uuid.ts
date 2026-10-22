@@ -6,7 +6,7 @@ export class SecureRandomUnavailableError extends Error {
   }
 }
 
-type CryptoLike = { randomUUID?: () => string; getRandomValues?: <T extends ArrayBufferView>(a: T) => T } | undefined;
+type CryptoLike = { randomUUID?: () => string; getRandomValues?: <T extends ArrayBufferView>(a: T) => T } | null | undefined;
 
 /**
  * RFC 4122 v4 UUID. Prefers crypto.randomUUID (only exposed in secure contexts),
