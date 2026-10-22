@@ -1,7 +1,5 @@
 # Green Dreams ↔ Django integration
 
-> Current workspace investigation (21 October 2026): uploaded Django source confirms `/api/workspace/` is missing and only accounts/geography models exist. A separate tested Django patch adds a reduced, capability-explicit, server-scoped workspace; the frontend now validates and renders that contract. Apply the patch to the LAN Django server before expecting the 404 to disappear. See `WORKSPACE_INTEGRATION.md`. Current source logout returns HTTP 200 JSON, and geography serializers omit timestamps despite historical notes below.
-
 Status legend: **[verified]** = confirmed in backend source (audit, Oct 2026); **[proposed]** = frontend contract, not yet implemented in the backend; **[demo]** = IndexedDB preview only.
 
 ## Verified endpoints (Phases 1 & 2)

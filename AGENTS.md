@@ -21,5 +21,3 @@
 - Keep hierarchy validation and collection-cycle status in src/lib/hierarchy.ts as pure functions so forms, tests and future backend data use identical rules.
 - Report KPIs, breakdowns and exports must all come from filterReport so filtered figures always agree.
 - Gate deferred photo/GPS verification behind FEATURES in src/lib/features.ts rather than deleting it.
-- Fail closed on live workspace read/refresh errors without demo fallback or stale records; backend capabilities and scoped response contracts must be established from current Django source before changing integration paths.
-- Keep the versioned live workspace capability response separate from the demo StoreData shape; render unsupported operational modules as unavailable rather than filling absent records or settings with defaults.
