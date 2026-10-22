@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {newId} from '@/lib/uuid';
 import {Plus,Pencil,Trash2,Power} from 'lucide-react';
 import {toast} from 'sonner';
 import {Button} from './ui/button';
@@ -10,7 +11,7 @@ import {isDemo} from '@/lib/api';
 import {saveStore,type MasterRecord,type PanchayathUser,type StoreData} from '@/lib/demo-store';
 import {validateRoute,validateWard,wardLabel,panchayathName,agentName,collectionState,stateLabel} from '@/lib/hierarchy';
 
-async function commit(raw:StoreData,mutate:(d:StoreData)=>void,action:string,actor:string){const next=structuredClone(raw);mutate(next);next.audit.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),action,actor});await saveStore(next);}
+async function commit(raw:StoreData,mutate:(d:StoreData)=>void,action:string,actor:string){const next=structuredClone(raw);mutate(next);next.audit.unshift({id:newId(),date:new Date().toISOString(),action,actor});await saveStore(next);}
 
 /* ---------- Routes ---------- */
 type RouteDraft={id:string;name:string;detail:string;status:string;panchayathIds:string[];wardIds:string[];agentId:string;isNew:boolean};
@@ -24,7 +25,7 @@ export function RoutesModule(){
  const points=withState.filter(x=>x.c.latitude!==undefined&&x.c.longitude!==undefined).map(({c,s})=>({id:c.id,name:c.name,lat:c.latitude!,lng:c.longitude!,state:s.state,stateText:stateLabel[s.state],route:c.route}));
  const missing=withState.filter(x=>x.c.latitude===undefined).map(({c,s})=>({id:c.id,name:c.name,stateText:stateLabel[s.state]}));
  const progress=(id:string)=>{const cs=data.customers.filter(c=>c.status==='Active'&&c.routeId===id);const done=cs.filter(c=>collectionState(c,raw.collections).state==='completed').length;const cycle=cs.filter(c=>collectionState(c,raw.collections).state!=='fixed').length;return `${done} of ${cycle} collected · ${cs.length} customers`;};
- function open(r?:MasterRecord){if(!manage)return;setErrors({});setWardQ('');setDraft(r?{id:r.id,name:r.name,detail:r.detail||'',status:r.status,panchayathIds:r.panchayathIds||[],wardIds:r.wardIds||[],agentId:r.agentId||'',isNew:false}:{id:`route-${crypto.randomUUID().slice(0,8)}`,name:'',detail:'',status:'Active',panchayathIds:[],wardIds:[],agentId:'',isNew:true});}
+ function open(r?:MasterRecord){if(!manage)return;setErrors({});setWardQ('');setDraft(r?{id:r.id,name:r.name,detail:r.detail||'',status:r.status,panchayathIds:r.panchayathIds||[],wardIds:r.wardIds||[],agentId:r.agentId||'',isNew:false}:{id:`route-${newId().slice(0,8)}`,name:'',detail:'',status:'Active',panchayathIds:[],wardIds:[],agentId:'',isNew:true});}
  function togglePanchayath(pid:string){if(!draft||!raw)return;const on=draft.panchayathIds.includes(pid);const panchayathIds=on?draft.panchayathIds.filter(x=>x!==pid):[...draft.panchayathIds,pid];const wardIds=draft.wardIds.filter(w=>panchayathIds.includes(raw.masters.wards.find(x=>x.id===w)?.panchayathId||''));setDraft({...draft,panchayathIds,wardIds});}
  async function save(e:React.FormEvent){e.preventDefault();if(!draft||!raw)return;const errs=validateRoute(raw,draft);
   const removed=draft.isNew?[]:(raw.masters.routes.find(r=>r.id===draft.id)?.wardIds||[]).filter(w=>!draft.wardIds.includes(w));
@@ -67,7 +68,7 @@ export function WardsModule(){
   await commit(raw,d=>{const rec:MasterRecord={id:draft.id,name:`Ward ${draft.wardNo.trim()}`,wardNo:draft.wardNo.trim(),location:draft.location.trim(),panchayathId:draft.panchayathId,status:draft.status};const i=d.masters.wards.findIndex(w=>w.id===rec.id);if(i<0)d.masters.wards.push(rec);else d.masters.wards[i]=rec;const label=`Ward ${rec.wardNo} · ${rec.location}`;d.customers.forEach(c=>{if(c.wardId===rec.id)c.ward=label;});},`${draft.isNew?'Created':'Updated'} ward ${draft.wardNo}`,session.name);await refresh();setDraft(null);toast.success('Ward saved in demo workspace');}
  async function deactivate(w:MasterRecord){if(!raw)return;const n=raw.customers.filter(c=>c.wardId===w.id&&c.status==='Active').length;if(n){toast.error(`${n} active customer(s) are in this ward. Reassign them first.`);return;}if(!window.confirm(`Deactivate ${wardLabel(raw,w)}? Routes will no longer offer it.`))return;await commit(raw,d=>{const t=d.masters.wards.find(x=>x.id===w.id);if(t)t.status='Inactive';d.masters.routes.forEach(r=>{r.wardIds=(r.wardIds||[]).filter(x=>x!==w.id);});},`Deactivated ward ${w.wardNo}`,session.name);await refresh();}
  return <>
-  <Title title="Wards" subtitle="Each ward belongs to one Panchayath. Ward numbers are unique within a Panchayath.">{manage&&<Button disabled={!active.length} onClick={()=>{setErrors({});setDraft({id:`ward-${crypto.randomUUID().slice(0,8)}`,panchayathId:'',wardNo:'',location:'',status:'Active',isNew:true});}}><Plus/>Add ward</Button>}</Title>
+  <Title title="Wards" subtitle="Each ward belongs to one Panchayath. Ward numbers are unique within a Panchayath.">{manage&&<Button disabled={!active.length} onClick={()=>{setErrors({});setDraft({id:`ward-${newId().slice(0,8)}`,panchayathId:'',wardNo:'',location:'',status:'Active',isNew:true});}}><Plus/>Add ward</Button>}</Title>
   {manage&&!active.length&&<p className="notice mb-5">Please create a Panchayath first.</p>}
   {draft&&<form onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
    <label>Parent Panchayath *<select value={draft.panchayathId} onChange={e=>setDraft({...draft,panchayathId:e.target.value})}><option value="">Select Panchayath</option>{active.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><FieldError msg={errors['panchayathId']}/></label>
@@ -104,7 +105,7 @@ export function PanchayathUsers(){
   await commit(raw,d=>{const i=d.panchayathUsers.findIndex(x=>x.id===rec.id);if(i<0)d.panchayathUsers.push(rec);else d.panchayathUsers[i]=rec;},`${isNew?'Created':'Updated'} Panchayath User ${rec.username}`,session.name);await refresh();setDraft(null);toast.success(isNew?'Account profile saved. Credentials will be issued by the company sign-in service once connected.':'Account updated');}
  async function toggle(u:PanchayathUser){if(!raw)return;const to=u.status==='Active'?'Inactive':'Active';if(!window.confirm(`${to==='Active'?'Activate':'Deactivate'} ${u.name}?`))return;await commit(raw,d=>{const t=d.panchayathUsers.find(x=>x.id===u.id);if(t)t.status=to;},`${to==='Active'?'Activated':'Deactivated'} Panchayath User ${u.username}`,session.name);await refresh();}
  return <section className="mt-10">
-  <div className="flex flex-wrap justify-between items-center gap-4 mb-4"><div><h2 className="font-semibold text-lg">Manage Panchayath Users</h2><p className="text-xs text-muted-foreground mt-1">Each account sees only its assigned Panchayath. {manage?'':'Only Super Admins can create or change accounts.'}</p></div>{manage&&<Button disabled={!active.length} onClick={()=>{setErrors({});setDraft({id:`pu-${crypto.randomUUID().slice(0,8)}`,name:'',mobile:'',email:'',username:'',status:'Active',panchayathId:'',created:new Date().toISOString().slice(0,10),isNew:true});}}><Plus/>Add Panchayath User</Button>}</div>
+  <div className="flex flex-wrap justify-between items-center gap-4 mb-4"><div><h2 className="font-semibold text-lg">Manage Panchayath Users</h2><p className="text-xs text-muted-foreground mt-1">Each account sees only its assigned Panchayath. {manage?'':'Only Super Admins can create or change accounts.'}</p></div>{manage&&<Button disabled={!active.length} onClick={()=>{setErrors({});setDraft({id:`pu-${newId().slice(0,8)}`,name:'',mobile:'',email:'',username:'',status:'Active',panchayathId:'',created:new Date().toISOString().slice(0,10),isNew:true});}}><Plus/>Add Panchayath User</Button>}</div>
   {manage&&!active.length&&<p className="notice mb-4">Please create a Panchayath first.</p>}
   {draft&&<form onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
    <label>Full name *<input value={draft.name} maxLength={100} onChange={e=>setDraft({...draft,name:e.target.value})}/><FieldError msg={errors['name']}/></label>
