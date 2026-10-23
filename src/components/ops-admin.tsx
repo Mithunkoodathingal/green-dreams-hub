@@ -8,6 +8,7 @@ import {Title,Status,FieldError} from './ops-ui';
 import {MapPanel} from './map-panel';
 import {can} from '@/lib/access';
 import {isDemo,ApiError} from '@/lib/api';
+import {createPanchayathUser,updatePanchayathUser,setPanchayathUserStatus} from '@/lib/panchayath-users';
 import {createRoute,updateRoute,deactivateRoute,type RouteInput} from '@/lib/routes';
 import {saveStore,type MasterRecord,type PanchayathUser,type StoreData} from '@/lib/demo-store';
 import {validateRoute,validateWard,wardLabel,panchayathName,agentName,collectionState,stateLabel} from '@/lib/hierarchy';
@@ -90,38 +91,41 @@ export function WardsModule(){
 const userRe={mobile:/^[6-9]\d{9}$/,username:/^[a-z0-9._-]{3,40}$/,email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/};
 export function PanchayathUsers(){
  const{raw,session,refresh}=useOps();const manage=can(session.role,'manage-panchayath-users');
- const[draft,setDraft]=useState<PanchayathUser&{isNew:boolean}|null>(null);const[errors,setErrors]=useState<Record<string,string>>({});
+ const[draft,setDraft]=useState<PanchayathUser&{isNew:boolean}|null>(null);const[errors,setErrors]=useState<Record<string,string>>({});const[password,setPassword]=useState('');const[busy,setBusy]=useState(false);
  if(!raw||!can(session.role,'view-panchayath-users'))return null;
  const active=raw.masters.panchayaths.filter(p=>p.status==='Active');
- async function save(e:React.FormEvent){e.preventDefault();if(!draft||!raw)return;const errs:Record<string,string>={};const u={...draft,name:draft.name.trim(),username:draft.username.trim().toLowerCase(),email:(draft.email||'').trim()};
+ async function save(e:React.FormEvent){e.preventDefault();if(!draft||!raw)return;const errs:Record<string,string>={};const u={...draft,name:draft.name.trim(),username:draft.username.trim().toLowerCase(),email:(draft.email||'').trim().toLowerCase()};
   if(u.name.length<2)errs['name']='Enter the full name.';
   if(!userRe.mobile.test(u.mobile))errs['mobile']='Enter a valid 10-digit mobile number.';
   else if(raw.panchayathUsers.some(x=>x.id!==u.id&&x.mobile===u.mobile))errs['mobile']='Another account uses this mobile number.';
-  if(u.email&&!userRe.email.test(u.email))errs['email']='Enter a valid email or leave blank.';
+  if(!isDemo&&!u.email)errs['email']='Email is required — staff sign in with their email.';
+  else if(u.email&&!userRe.email.test(u.email))errs['email']='Enter a valid email or leave blank.';
   else if(u.email&&raw.panchayathUsers.some(x=>x.id!==u.id&&x.email?.toLowerCase()===u.email.toLowerCase()))errs['email']='Another account uses this email.';
   if(!userRe.username.test(u.username))errs['username']='3–40 lowercase letters, digits, dot, dash or underscore.';
   else if(raw.panchayathUsers.some(x=>x.id!==u.id&&x.username===u.username))errs['username']='This login ID is taken.';
   if(!active.some(p=>p.id===u.panchayathId))errs['panchayathId']='Assign an active Panchayath.';
+  if(!isDemo&&u.isNew&&!password.trim())errs['password']='Set an initial password.';
   setErrors(errs);if(Object.keys(errs).length)return;
   const prev=raw.panchayathUsers.find(x=>x.id===u.id);if(prev&&prev.panchayathId!==u.panchayathId&&!window.confirm(`Move ${u.name} to ${panchayathName(raw,u.panchayathId)}? They will lose access to ${panchayathName(raw,prev.panchayathId)}.`))return;
+  if(!isDemo){if(busy)return;setBusy(true);try{const input={name:u.name,mobile:u.mobile,email:u.email,username:u.username,panchayathId:u.panchayathId,status:u.status as 'Active'|'Inactive',password};if(u.isNew)await createPanchayathUser(input);else await updatePanchayathUser(u.id,input);await refresh();setDraft(null);setPassword('');toast.success(u.isNew?`Account created. ${u.name} can sign in with ${u.email}.`:password?'Account updated and password reset.':'Account updated');}catch(err){if(err instanceof ApiError){setErrors(err.fieldErrors);toast.error(err.message);}else toast.error(err instanceof Error?err.message:'Unable to save account.');}finally{setBusy(false);}return;}
   const {isNew,...rec}=u;
   await commit(raw,d=>{const i=d.panchayathUsers.findIndex(x=>x.id===rec.id);if(i<0)d.panchayathUsers.push(rec);else d.panchayathUsers[i]=rec;},`${isNew?'Created':'Updated'} Panchayath User ${rec.username}`,session.name);await refresh();setDraft(null);toast.success(isNew?'Account profile saved. Credentials will be issued by the company sign-in service once connected.':'Account updated');}
- async function toggle(u:PanchayathUser){if(!raw)return;const to=u.status==='Active'?'Inactive':'Active';if(!window.confirm(`${to==='Active'?'Activate':'Deactivate'} ${u.name}?`))return;await commit(raw,d=>{const t=d.panchayathUsers.find(x=>x.id===u.id);if(t)t.status=to;},`${to==='Active'?'Activated':'Deactivated'} Panchayath User ${u.username}`,session.name);await refresh();}
+ async function toggle(u:PanchayathUser){if(!raw)return;const to=u.status==='Active'?'Inactive':'Active';if(!window.confirm(`${to==='Active'?'Activate':'Deactivate'} ${u.name}?`))return;if(!isDemo){try{await setPanchayathUserStatus(u.id,to);await refresh();}catch(err){toast.error(err instanceof Error?err.message:'Unable to update account.');}return;}await commit(raw,d=>{const t=d.panchayathUsers.find(x=>x.id===u.id);if(t)t.status=to;},`${to==='Active'?'Activated':'Deactivated'} Panchayath User ${u.username}`,session.name);await refresh();}
  return <section className="mt-10">
-  <div className="flex flex-wrap justify-between items-center gap-4 mb-4"><div><h2 className="font-semibold text-lg">Manage Panchayath Users</h2><p className="text-xs text-muted-foreground mt-1">Each account sees only its assigned Panchayath. {manage?'':'Only Super Admins can create or change accounts.'}</p></div>{manage&&<Button disabled={!active.length} onClick={()=>{setErrors({});setDraft({id:`pu-${newId().slice(0,8)}`,name:'',mobile:'',email:'',username:'',status:'Active',panchayathId:'',created:new Date().toISOString().slice(0,10),isNew:true});}}><Plus/>Add Panchayath User</Button>}</div>
+  <div className="flex flex-wrap justify-between items-center gap-4 mb-4"><div><h2 className="font-semibold text-lg">Manage Panchayath Users</h2><p className="text-xs text-muted-foreground mt-1">Each account sees only its assigned Panchayath. {manage?'':'Only Super Admins can create or change accounts.'}</p></div>{manage&&<Button disabled={!active.length} onClick={()=>{setErrors({});setPassword('');setDraft({id:`pu-${newId().slice(0,8)}`,name:'',mobile:'',email:'',username:'',status:'Active',panchayathId:'',created:new Date().toISOString().slice(0,10),isNew:true});}}><Plus/>Add Panchayath User</Button>}</div>
   {manage&&!active.length&&<p className="notice mb-4">Please create a Panchayath first.</p>}
   {draft&&<form onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
    <label>Full name *<input value={draft.name} maxLength={100} onChange={e=>setDraft({...draft,name:e.target.value})}/><FieldError msg={errors['name']}/></label>
    <label>Mobile *<input value={draft.mobile} maxLength={10} inputMode="numeric" onChange={e=>setDraft({...draft,mobile:e.target.value})}/><FieldError msg={errors['mobile']}/></label>
-   <label>Email<input type="email" value={draft.email||''} maxLength={255} onChange={e=>setDraft({...draft,email:e.target.value})}/><FieldError msg={errors['email']}/></label>
-   <label>Login ID *<input value={draft.username} maxLength={40} onChange={e=>setDraft({...draft,username:e.target.value})}/><FieldError msg={errors['username']}/></label>
+   <label>{isDemo?'Email':'Email (used to sign in) *'}<input type="email" value={draft.email||''} maxLength={255} onChange={e=>setDraft({...draft,email:e.target.value})}/><FieldError msg={errors['email']}/></label>
+   <label>{isDemo?'Login ID *':'Username *'}<input value={draft.username} maxLength={40} onChange={e=>setDraft({...draft,username:e.target.value})}/><FieldError msg={errors['username']}/></label>
    <label>Assigned Panchayath *<select value={draft.panchayathId} onChange={e=>setDraft({...draft,panchayathId:e.target.value})}><option value="">Select Panchayath</option>{active.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><FieldError msg={errors['panchayathId']}/></label>
    <label>Status<select value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value})}><option>Active</option><option>Inactive</option></select></label>
-   <p className="notice field-wide">No password is set or stored here. Sign-in credentials and resets will be issued by the company sign-in service (Django) when connected.</p>
-   <div className="tool-row field-wide"><Button type="submit">Save account</Button><Button type="button" variant="outline" onClick={()=>setDraft(null)}>Cancel</Button></div>
+   {isDemo?<p className="notice field-wide">Demo mode: no password is set or stored. Credentials are issued by the company server when connected.</p>:<label>{draft.isNew?'Initial password *':'New password'}<input type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={draft.isNew?'':'Leave blank to keep the current password'}/><FieldError msg={errors['password']}/></label>}
+   <div className="tool-row field-wide"><Button type="submit" disabled={busy}>{busy?'Saving…':'Save account'}</Button><Button type="button" variant="outline" onClick={()=>setDraft(null)}>Cancel</Button></div>
   </form>}
   <div className="table-panel"><div className="table-scroll"><table className="data-table"><thead><tr><th>NAME</th><th>LOGIN ID</th><th>MOBILE / EMAIL</th><th>PANCHAYATH</th><th>STATUS</th>{manage&&<th>ACTIONS</th>}</tr></thead><tbody>
-   {raw.panchayathUsers.map(u=><tr key={u.id}><td className="font-semibold">{u.name}{u.id==='pu-1'&&<div className="sub">Demo account</div>}</td><td>{u.username}</td><td>{u.mobile}<div className="sub">{u.email||'—'}</div></td><td>{panchayathName(raw,u.panchayathId)}</td><td><Status>{u.status}</Status></td>{manage&&<td><div className="tool-row"><Button variant="ghost" size="icon" title="Edit account" onClick={()=>{setErrors({});setDraft({...u,isNew:false});}}><Pencil/></Button><Button variant="ghost" size="icon" title={u.status==='Active'?'Deactivate':'Activate'} onClick={()=>toggle(u)}><Power/></Button></div></td>}</tr>)}
+   {raw.panchayathUsers.map(u=><tr key={u.id}><td className="font-semibold">{u.name}{u.id==='pu-1'&&<div className="sub">Demo account</div>}</td><td>{u.username}</td><td>{u.mobile}<div className="sub">{u.email||'—'}</div></td><td>{panchayathName(raw,u.panchayathId)}</td><td><Status>{u.status}</Status></td>{manage&&<td><div className="tool-row"><Button variant="ghost" size="icon" title="Edit account" onClick={()=>{setErrors({});setPassword('');setDraft({...u,isNew:false});}}><Pencil/></Button><Button variant="ghost" size="icon" title={u.status==='Active'?'Deactivate':'Activate'} onClick={()=>toggle(u)}><Power/></Button></div></td>}</tr>)}
   </tbody></table>{!raw.panchayathUsers.length&&<div className="empty-state">No Panchayath Users yet.</div>}</div></div>
  </section>;
 }
