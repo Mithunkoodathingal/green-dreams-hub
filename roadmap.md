@@ -1,4 +1,6 @@
 # Green Dreams frontend
+- [x] Category-matched rate selection with per-line override on New Collection; calculateTotals no longer defaults to 9%/9% (workspace settings required); 52 tests pass.
+- [ ] Enforce single Settings row in Django admin (snippet delivered in chat; user must apply to operations/admin.py) and delete the duplicate Settings row.
 - [x] Fix live route create/update/agent assignment through the inspected Django endpoint; 44 frontend and 39 backend tests pass; authenticated browser creation/reassignment/reload verified against isolated real Django.
 - [ ] Apply tested Django route validation patch to the separate backend repository and verify the user's LAN deployment (blocked: no writable backend checkout; LAN server unreachable from this workspace).
 - [x] Set VITE_DJANGO_API_URL=http://127.0.0.1:8000 (no /api); browser-verified sign-in enabled and CSRF request address; 14 API tests passed.
