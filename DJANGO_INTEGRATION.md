@@ -22,6 +22,7 @@ All verified endpoints live under `/api`:
 - The Rates page now creates with `POST /api/rates/`, edits with `PATCH /api/rates/<uuid>/`, and deactivates with a status-only PATCH. Django's existing `RateView`/`SimpleMasterView` already supports these actions; no backend change is required for this fix.
 - `src/lib/rates.ts` validates requests and acknowledgements; fields are `name`, `detail`, `status` and positive `value`. Django generates new IDs and allows writes only for Super Admin/Manager. Session cookies, CSRF retrieval and `X-CSRFToken` are unchanged.
 - Live saves never call `saveStore`; demo edits remain local. After Django acknowledges a save, the workspace is refreshed. Rate masters are separate from tax settings and historical invoice snapshots.
+- Verification: 60 frontend tests passed and preview build OK. Signed in as an isolated real Django Manager through the app, PATCHed ₹50/kg to ₹60/kg, reloaded and read back ₹60/kg; tax remained 10%/10%. A real duplicate-name 400 response remained visible in the form, with no page errors. Test-only forwarding connected the preview to the isolated backend; the user's LAN deployment was not tested or modified.
 
 | Endpoint | Methods | Auth | Status |
 |---|---|---|---|

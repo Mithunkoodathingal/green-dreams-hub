@@ -1,5 +1,5 @@
 # Green Dreams frontend
-- [ ] Fix Rates create/edit/deactivate to use dedicated Django requests, preserving demo behavior and financial snapshots; run regression tests and verify the rate-edit flow.
+- [x] Fix Rates create/edit/deactivate through dedicated Django requests; 60 frontend tests pass; real isolated Django Manager edit to ₹60/kg persisted after reload, tax stayed 10%/10%, server validation shown; user's LAN deployment requires updated frontend files.
 - [x] Prepare Django tax-settings correction with full source files: reads never recreate 9%; sole existing record is used regardless of ID; missing/ambiguous configuration fails clearly; 49 Django tests pass.
 - [ ] Install the tax-settings correction in the separate Django backend and confirm the retained 10%/10% record on the LAN deployment (blocked: user's local server cannot be changed from this workspace).
 - [x] Category-matched rate selection with per-line override on New Collection; calculateTotals no longer defaults to 9%/9% (workspace settings required); 52 tests pass.
