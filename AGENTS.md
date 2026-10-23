@@ -23,3 +23,4 @@
 - Gate deferred photo/GPS verification behind FEATURES in src/lib/features.ts rather than deleting it.
 - Route mutations use the dedicated Django adapter in src/lib/routes.ts in live mode; whole-workspace writes remain demo-only to preserve server authorization and authoritative persistence.
 - Rate master create/update/deactivate uses src/lib/rates.ts in live mode and refreshes the workspace after Django acknowledgement; keep these writes separate from tax settings and historical invoice snapshots.
+- Category, brand and agent create/update/deactivate use src/lib/masters.ts in live mode (agents are Django staff accounts: create requires an email login, edits may omit it); whole-workspace writes remain demo-only.
