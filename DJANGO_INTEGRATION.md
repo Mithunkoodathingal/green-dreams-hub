@@ -38,7 +38,11 @@ All verified endpoints live under `/api`:
 | `/api/rates/`, `/api/rates/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status, value}`; `value` must be > 0 |
 | `/api/categories/`, `/api/categories/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status}`; duplicate names rejected |
 | `/api/brands/`, `/api/brands/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status}`; duplicate names rejected |
-| `/api/agents/`, `/api/agents/<uuid>/` | GET/POST, GET/PATCH | Read: scoped; write: Super Admin only | [verified] create needs `email` (becomes the login username); `mobile` optional; edits may omit email/mobile |
+| `/api/agents/`, `/api/agents/<uuid>/` | GET/POST, GET/PATCH | Read: scoped; write: Super Admin only | [verified] create needs `email` (becomes the login username) and `password`; `mobile` optional; edits may omit email/mobile and never send a password |
+
+Agent creation password correction (23 October 2026): The live new-agent form collects a masked initial password and sends it as `password` through `createAgent`. Django validates password strength and hashes it with `set_password`; validation failures stay visible in the form. No password enters workspace records or demo storage. Existing-agent edits do not show or send passwords. No backend change is required.
+
+Verification: 80 frontend tests pass and preview build OK. Against isolated real Django, a Super Admin submitted a weak password (400 shown in the form), created an agent with a valid password (201), reloaded to read it back, edited without a password (200), and reloaded again. The stored password was hashed and still matched the initial credential after editing; no browser page errors. Test-only forwarding was used; the user's LAN installation was not modified or verified.
 
 Rate resolution (23 October 2026): New Collection matches active Rate master names to the waste category, then falls back to `settings.rate`, then the first active Rate master, then zero. Staff can select a plan or override a line's rate. Editing a Rate master does not change tax settings or historical invoices. The Settings module saves separately through `saveSettings` (PATCH `/api/settings/`, Super Admin only); demo mode stays local.
 
