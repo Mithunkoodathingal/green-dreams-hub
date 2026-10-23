@@ -5,7 +5,7 @@ import.meta.env['VITE_DJANGO_API_URL'] = 'https://api.test';
 
 const {djangoRequest,login,logout,currentSession,ApiError,roleFromCode} = await import('@/lib/api');
 type ApiErrorT = InstanceType<typeof ApiError>;
-const {listPanchayaths,listWards,createPanchayath,createWard,mapWard,mapPanchayath} = await import('@/lib/geography');
+const {listPanchayaths,listWards,createPanchayath,createWard,updatePanchayath,updateWard,mapWard,mapPanchayath} = await import('@/lib/geography');
 type ServerPanchayath = import('@/lib/geography').ServerPanchayath;
 type ServerWard = import('@/lib/geography').ServerWard;
 
@@ -152,5 +152,36 @@ describe('Geography integration (verified endpoints)',()=>{
  it('rejects malformed server payloads instead of rendering false data',async()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>jsonResponse([{id:1,name:42}])));
   await expect(listPanchayaths()).rejects.toThrow();
+ });
+
+ it('edits a Panchayath by PATCHing its existing ID with CSRF and credentials',async()=>{
+  const input={name:'Updated Perambra',code:'PER',district:'Kozhikode',state:'Kerala'};
+  vi.stubGlobal('fetch',vi.fn(async(url,init)=>{
+   if(String(url).endsWith('/api/auth/csrf/'))return new Response(null,{status:200});
+   expect(String(url)).toBe(`https://api.test/api/panchayaths/${samplePanchayath.id}/`);
+   expect(init?.method).toBe('PATCH');expect(init?.credentials).toBe('include');
+   expect(new Headers(init?.headers).get('X-CSRFToken')).toBe('test-csrf-token');
+   expect(JSON.parse(String(init?.body))).toEqual(input);
+   return jsonResponse({...samplePanchayath,...input});
+  }));
+  expect((await updatePanchayath(samplePanchayath.id,input)).id).toBe(samplePanchayath.id);
+ });
+
+ it('edits a ward by PATCHing its existing ID without creating another record',async()=>{
+  const input={panchayath:samplePanchayath.id,number:2,location_name:'Updated Town Centre'};
+  vi.stubGlobal('fetch',vi.fn(async(url,init)=>{
+   if(String(url).endsWith('/api/auth/csrf/'))return new Response(null,{status:200});
+   expect(String(url)).toBe(`https://api.test/api/wards/${sampleWard.id}/`);
+   expect(init?.method).toBe('PATCH');expect(init?.credentials).toBe('include');
+   expect(new Headers(init?.headers).get('X-CSRFToken')).toBe('test-csrf-token');
+   expect(JSON.parse(String(init?.body))).toEqual(input);
+   return jsonResponse({...sampleWard,...input});
+  }));
+  expect((await updateWard(sampleWard.id,input)).number).toBe(2);
+ });
+
+ it('keeps a Django permission denial instead of falling back to demo writes',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async(url)=>String(url).endsWith('/api/auth/csrf/')?new Response(null,{status:200}):jsonResponse({detail:'Only Super Admin may edit geography.'},403)));
+  await expect(updateWard(sampleWard.id,{panchayath:samplePanchayath.id,number:2,location_name:'Centre'})).rejects.toMatchObject({status:403});
  });
 });
