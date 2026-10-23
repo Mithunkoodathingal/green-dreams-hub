@@ -26,6 +26,10 @@ All verified endpoints live under `/api`:
 | `/api/auth/logout/` | POST | Session | [verified] 204 on success |
 | `/api/panchayaths/` | GET/POST | GET: `IsAuthenticated`; POST: `IsAdminUser` | [verified] |
 | `/api/wards/` | GET/POST | GET: `IsAuthenticated`; POST: `IsAdminUser` | [verified] filter `?panchayath=<uuid>` |
+| `/api/settings/` | GET/PATCH | GET: any known role; PATCH: Super Admin only | [verified] `{cgst, sgst, rate, distance}`; rate must be > 0 |
+| `/api/workspace/` | GET | Session, scoped per role | [verified] includes `masters.rates` (Rate masters with `value`) and `settings` |
+
+Rate resolution (23 October 2026): the New Collection form reads `settings.rate` first; when it is unset it falls back to the first active Rate master value from the workspace payload. Editing a Rate in Django admin alone does not change `settings.rate` — set it via Operations → Settings in the app (PATCH `/api/settings/`, Super Admin only) or the Settings row in Django admin. The frontend Settings module saves through `saveSettings` in `src/lib/demo-store.ts`; demo mode stays local.
 
 Field shapes (from `geography/serializers.py`):
 - Panchayath: `{id: uuid, name, code (unique), district, state, is_active, wards: [...read-only nested], created_at, updated_at}`
