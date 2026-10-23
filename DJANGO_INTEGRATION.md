@@ -50,7 +50,10 @@ Field shapes (from `geography/serializers.py`):
 - Panchayath: `{id: uuid, name, code (unique), district, state, is_active, wards: [...read-only nested], created_at, updated_at}`
 - Ward: `{id: uuid, panchayath: uuid, number (int ≥ 1, unique per Panchayath), location_name, is_active, created_at, updated_at}`
 - Frontend mapping: `is_active→status`, `number→wardNo`, `location_name→location`, `panchayath→panchayathId`. Nested ward arrays are read-only; the frontend never posts them.
-- No update/delete endpoints exist for geography. Do not build edit/deactivate UI against them.
+- Current repository revision `84fd1c3a916498fc92f5c4f7e15c57ec8069a2b4` uses ModelViewSet/DefaultRouter in geography/views.py and geography/urls.py: detail PATCH already exists at `/api/panchayaths/<uuid>/` and `/api/wards/<uuid>/`. The older list/create-only audit above is superseded.
+- Geography editing update (23 October 2026): `updatePanchayath` and `updateWard` PATCH existing UUIDs; only `can(role,'edit-geography')` exposes edit controls (Super Admin only), including demo views. Live forms prefill existing fields, retain CSRF/cookies, surface validation/permission failures, and refresh the list plus workspace after acknowledgment. Create permissions are unchanged.
+- **Required Django change:** the existing `AdminOrReadOnly` permits Managers to update. Delivered `geography/views.py` applies the existing `SuperAdminOnly` permission to both PUT and PATCH, retains scoped reads/create permissions, and prevents moving a ward linked to customers/routes. No URL or schema migration is needed. `geography/test_editing.py` covers in-place edits, non-SA/anonymous denial, PUT bypass, duplicate ward numbers, safe moves and existing Manager create access. Apply the supplied source files in the separate backend; the user's LAN server is not changed here.
+- Verification: all 88 frontend tests and 11 isolated Django geography tests pass; preview build OK. Browser sign-in as a real isolated Django Super Admin, Panchayath/ward PATCH and reload readback passed; signed-in Manager has no edit buttons on either page. No browser page errors. Test-only forwarding was used; the user's LAN deployment is unverified.
 
 Authentication details:
 - Session cookie auth with CSRF. The frontend fetches `/api/auth/csrf/` before every unsafe request and sends `X-CSRFToken`. Backend must keep the `csrftoken` cookie readable (not HttpOnly) and allow credentialed CORS from the frontend origin.
@@ -61,8 +64,8 @@ Authentication details:
 
 Frontend wiring (Phase 1 & 2):
 - `src/lib/api.ts` — `djangoRequest` (CSRF, credentials, 204, DRF field-error parsing, network errors as status 0), `login/logout/currentSession`, role-code mapping.
-- `src/lib/geography.ts` — validated list/create functions and field mappers for Panchayaths and Wards.
-- `src/components/ops-geography.tsx` — live Panchayaths/Wards modules with loading, error + retry, create forms (client validation mirrors the serializer: name/code/district/state; ward number ≥ 1 with parent Panchayath), and honest 403 surfacing for non-staff users. Used only when Django is connected; demo mode keeps the IndexedDB modules untouched.
+- `src/lib/geography.ts` — validated list/create/update functions and field mappers for Panchayaths and Wards.
+- `src/components/ops-geography.tsx` — live Panchayaths/Wards modules with loading/error/retry, create forms and Super Admin edit forms. Used only when Django is connected; demo mode retains IndexedDB with the same edit restriction.
 
 ## Proposed endpoints (Phases 3+ — not yet in the backend)
 

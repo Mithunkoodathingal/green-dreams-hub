@@ -97,3 +97,22 @@ export async function createWard(input: {
   });
   return serverWardSchema.parse(data);
 }
+
+/** Detail PATCH endpoints require the Django geography edit update. Django checks role SA. */
+export async function updatePanchayath(id: string, input: {
+  name: string; code: string; district: string; state: string;
+}): Promise<ServerPanchayath> {
+  const data = await djangoRequest<unknown>(`/api/panchayaths/${encodeURIComponent(id)}/`, {
+    method: 'PATCH', body: JSON.stringify(input),
+  });
+  return serverPanchayathSchema.parse(data);
+}
+
+export async function updateWard(id: string, input: {
+  panchayath: string; number: number; location_name: string;
+}): Promise<ServerWard> {
+  const data = await djangoRequest<unknown>(`/api/wards/${encodeURIComponent(id)}/`, {
+    method: 'PATCH', body: JSON.stringify(input),
+  });
+  return serverWardSchema.parse(data);
+}

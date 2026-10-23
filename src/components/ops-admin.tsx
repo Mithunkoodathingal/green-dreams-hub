@@ -60,12 +60,12 @@ export function RoutesModule(){
 
 /* ---------- Wards ---------- */
 export function WardsModule(){
- const{data,raw,session,refresh}=useOps();const manage=can(session.role,'manage-hierarchy');
+ const{data,raw,session,refresh}=useOps();const manage=can(session.role,'manage-hierarchy');const edit=can(session.role,'edit-geography');
  const[draft,setDraft]=useState<{id:string;panchayathId:string;wardNo:string;location:string;status:string;isNew:boolean}|null>(null);const[errors,setErrors]=useState<Record<string,string>>({});const[q,setQ]=useState('');
  if(!data||!raw)return null;
  const active=raw.masters.panchayaths.filter(p=>p.status==='Active');
  const rows=data.masters.wards.filter(w=>wardLabel(raw,w).toLowerCase().includes(q.toLowerCase()));
- async function save(e:React.FormEvent){e.preventDefault();if(!draft||!raw)return;const errs=validateWard(raw,draft);const prev=raw.masters.wards.find(w=>w.id===draft.id);
+ async function save(e:React.FormEvent){e.preventDefault();if(!draft||!raw||!manage||(!draft.isNew&&!edit))return;const errs=validateWard(raw,draft);const prev=raw.masters.wards.find(w=>w.id===draft.id);
   if(prev&&prev.panchayathId!==draft.panchayathId){const n=raw.customers.filter(c=>c.wardId===draft.id).length;const r=raw.masters.routes.filter(x=>(x.wardIds||[]).includes(draft.id)).length;if(n||r)errs['panchayathId']=`This ward is used by ${n} customer(s) and ${r} route(s). Reassign them before moving the ward to another Panchayath.`;}
   setErrors(errs);if(Object.keys(errs).length)return;
   await commit(raw,d=>{const rec:MasterRecord={id:draft.id,name:`Ward ${draft.wardNo.trim()}`,wardNo:draft.wardNo.trim(),location:draft.location.trim(),panchayathId:draft.panchayathId,status:draft.status};const i=d.masters.wards.findIndex(w=>w.id===rec.id);if(i<0)d.masters.wards.push(rec);else d.masters.wards[i]=rec;const label=`Ward ${rec.wardNo} · ${rec.location}`;d.customers.forEach(c=>{if(c.wardId===rec.id)c.ward=label;});},`${draft.isNew?'Created':'Updated'} ward ${draft.wardNo}`,session.name);await refresh();setDraft(null);toast.success('Ward saved in demo workspace');}
@@ -81,7 +81,7 @@ export function WardsModule(){
    <div className="tool-row field-wide"><Button type="submit">Save ward</Button><Button type="button" variant="outline" onClick={()=>setDraft(null)}>Cancel</Button></div>
   </form>}
   <div className="table-panel"><div className="table-toolbar"><input aria-label="Search wards" placeholder="Search wards…" value={q} onChange={e=>setQ(e.target.value)}/></div><div className="table-scroll"><table className="data-table"><thead><tr><th>WARD</th><th>LOCATION</th><th>PANCHAYATH</th><th>ROUTES</th><th>CUSTOMERS</th><th>STATUS</th>{manage&&<th>ACTIONS</th>}</tr></thead><tbody>
-   {rows.map(w=><tr key={w.id}><td className="font-semibold">Ward {w.wardNo}</td><td>{w.location}</td><td>{panchayathName(raw,w.panchayathId)}</td><td>{raw.masters.routes.filter(r=>(r.wardIds||[]).includes(w.id)).map(r=>r.name).join(', ')||'—'}</td><td>{raw.customers.filter(c=>c.wardId===w.id).length}</td><td><Status>{w.status}</Status></td>{manage&&<td><div className="tool-row"><Button variant="ghost" size="icon" title="Edit ward" onClick={()=>{setErrors({});setDraft({id:w.id,panchayathId:w.panchayathId||'',wardNo:w.wardNo||'',location:w.location||'',status:w.status,isNew:false});}}><Pencil/></Button><Button variant="ghost" size="icon" title="Deactivate ward" disabled={w.status==='Inactive'} onClick={()=>deactivate(w)}><Trash2/></Button></div></td>}</tr>)}
+   {rows.map(w=><tr key={w.id}><td className="font-semibold">Ward {w.wardNo}</td><td>{w.location}</td><td>{panchayathName(raw,w.panchayathId)}</td><td>{raw.masters.routes.filter(r=>(r.wardIds||[]).includes(w.id)).map(r=>r.name).join(', ')||'—'}</td><td>{raw.customers.filter(c=>c.wardId===w.id).length}</td><td><Status>{w.status}</Status></td>{manage&&<td><div className="tool-row">{edit&&<Button variant="ghost" size="icon" title="Edit ward" onClick={()=>{if(!edit)return;setErrors({});setDraft({id:w.id,panchayathId:w.panchayathId||'',wardNo:w.wardNo||'',location:w.location||'',status:w.status,isNew:false});}}><Pencil/></Button>}<Button variant="ghost" size="icon" title="Deactivate ward" disabled={w.status==='Inactive'} onClick={()=>deactivate(w)}><Trash2/></Button></div></td>}</tr>)}
   </tbody></table>{!rows.length&&<div className="empty-state">No wards yet.</div>}</div></div>
  </>;
 }
