@@ -1,4 +1,7 @@
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
+
+/** Bring a just-opened form into view; it renders above long tables. */
+function useRevealForm(open:unknown){const ref=useRef<HTMLFormElement>(null);useEffect(()=>{if(!open||!ref.current)return;ref.current.scrollIntoView({behavior:'smooth',block:'start'});ref.current.querySelector<HTMLElement>('input,select')?.focus({preventScroll:true});},[open]);return ref;}
 import {Plus,RefreshCw,Pencil} from 'lucide-react';
 import {toast} from 'sonner';
 import {Button} from './ui/button';
@@ -25,7 +28,7 @@ export function LivePanchayaths(){
   const{session,refresh}=useOps();const manage=can(session.role,'manage-hierarchy');const edit=can(session.role,'edit-geography');
  const[rows,setRows]=useState<ServerPanchayath[]|null>(null);const[loading,setLoading]=useState(true);const[error,setError]=useState('');
   const[draft,setDraft]=useState<{id?:string;name:string;code:string;district:string;state:string}|null>(null);
- const[errors,setErrors]=useState<Record<string,string>>({});const[busy,setBusy]=useState(false);
+ const[errors,setErrors]=useState<Record<string,string>>({});const[busy,setBusy]=useState(false);const formRef=useRevealForm(draft?(draft.id||'new'):null);
  const reload=useCallback(async()=>{setLoading(true);setError('');try{setRows(await listPanchayaths());}catch(e){setRows(null);setError(e instanceof Error?e.message:'Could not load Panchayaths.');}finally{setLoading(false);}},[]);
  useEffect(()=>{reload();},[reload]);
   async function save(e:React.FormEvent){e.preventDefault();if(!draft||busy||(draft.id?!edit:!manage))return;const errs:Record<string,string>={};
@@ -40,7 +43,7 @@ export function LivePanchayaths(){
   finally{setBusy(false);}}
  return <>
   <Title title="Panchayaths" subtitle="Live records from the company server. Creating records requires an authorised staff account.">{manage&&<Button onClick={()=>{setErrors({});setDraft({name:'',code:'',district:'Kozhikode',state:'Kerala'});}}><Plus/>Add Panchayath</Button>}</Title>
-   {draft&&<form onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
+   {draft&&<form ref={formRef} onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
     <h2 className="field-wide font-semibold">{draft.id?'Edit Panchayath':'Add Panchayath'}</h2>
    <label>Name *<input value={draft.name} maxLength={100} onChange={e=>setDraft({...draft,name:e.target.value})}/><FieldError msg={errors['name']}/></label>
    <label>Code *<input value={draft.code} maxLength={20} onChange={e=>setDraft({...draft,code:e.target.value})}/><FieldError msg={errors['code']}/></label>
@@ -62,7 +65,7 @@ export function LiveWards(){
  const[wards,setWards]=useState<ServerWard[]|null>(null);const[loading,setLoading]=useState(true);const[error,setError]=useState('');
  const[filter,setFilter]=useState('');
   const[draft,setDraft]=useState<{id?:string;panchayath:string;number:string;location_name:string}|null>(null);
- const[errors,setErrors]=useState<Record<string,string>>({});const[busy,setBusy]=useState(false);
+ const[errors,setErrors]=useState<Record<string,string>>({});const[busy,setBusy]=useState(false);const formRef=useRevealForm(draft?(draft.id||'new'):null);
  const reload=useCallback(async(panchayathId:string)=>{setLoading(true);setError('');try{setWards(await listWards(panchayathId||undefined));}catch(e){setWards(null);setError(e instanceof Error?e.message:'Could not load wards.');}finally{setLoading(false);}},[]);
  useEffect(()=>{listPanchayaths().then(setPanchayaths).catch(()=>{});},[]);
  useEffect(()=>{reload(filter);},[filter,reload]);
@@ -80,7 +83,7 @@ export function LiveWards(){
  return <>
   <Title title="Wards" subtitle="Live records from the company server. Ward numbers are unique within a Panchayath.">{manage&&<Button disabled={!panchayaths.length} onClick={()=>{setErrors({});setDraft({panchayath:'',number:'',location_name:''});}}><Plus/>Add ward</Button>}</Title>
   {manage&&!panchayaths.length&&!loading&&<p className="notice mb-5">No Panchayaths on the server yet. Create one first.</p>}
-  {draft&&<form onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
+  {draft&&<form ref={formRef} onSubmit={save} noValidate className="form-grid mb-8 border-b border-border pb-8">
     <h2 className="field-wide font-semibold">{draft.id?'Edit ward':'Add ward'}</h2>
     <label>Parent Panchayath *<select value={draft.panchayath} onChange={e=>setDraft({...draft,panchayath:e.target.value})}><option value="">Select Panchayath</option>{panchayaths.filter(p=>p.is_active||p.id===draft.panchayath).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><FieldError msg={errors['panchayath']}/></label>
    <label>Ward number *<input value={draft.number} inputMode="numeric" maxLength={5} onChange={e=>setDraft({...draft,number:e.target.value})}/><FieldError msg={errors['number']}/></label>
