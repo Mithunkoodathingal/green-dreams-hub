@@ -36,6 +36,9 @@ All verified endpoints live under `/api`:
 | `/api/settings/` | GET/PATCH | GET: any known role; PATCH: Super Admin only | [verified] `{cgst, sgst, rate, distance}`; rate must be > 0 |
 | `/api/workspace/` | GET | Session, scoped per role | [verified] includes `masters.rates` (Rate masters with `value`) and `settings` |
 | `/api/rates/`, `/api/rates/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status, value}`; `value` must be > 0 |
+| `/api/categories/`, `/api/categories/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status}`; duplicate names rejected |
+| `/api/brands/`, `/api/brands/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status}`; duplicate names rejected |
+| `/api/agents/`, `/api/agents/<uuid>/` | GET/POST, GET/PATCH | Read: scoped; write: Super Admin only | [verified] create needs `email` (becomes the login username); `mobile` optional; edits may omit email/mobile |
 
 Rate resolution (23 October 2026): New Collection matches active Rate master names to the waste category, then falls back to `settings.rate`, then the first active Rate master, then zero. Staff can select a plan or override a line's rate. Editing a Rate master does not change tax settings or historical invoices. The Settings module saves separately through `saveSettings` (PATCH `/api/settings/`, Super Admin only); demo mode stays local.
 
