@@ -98,7 +98,7 @@ export async function createWard(input: {
   return serverWardSchema.parse(data);
 }
 
-/** Detail PATCH endpoints require the Django geography edit update. Django checks role SA. */
+/** Existing detail PATCH endpoints; Django AdminOrReadOnly authorises Super Admin/Manager. */
 export async function updatePanchayath(id: string, input: {
   name: string; code: string; district: string; state: string;
 }): Promise<ServerPanchayath> {

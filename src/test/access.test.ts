@@ -10,7 +10,9 @@ const agent={id:'a1',name:'Demo Agent A',role:'Collection Agent',expiresAt:0,age
 const pu={id:'pu-1',name:'PU',role:'Panchayath User',expiresAt:0,panchayathId:'p1'};
 
 describe('role scoping',()=>{
- it('only Super Admin can edit existing Panchayaths and wards',()=>{expect(can('Super Admin','edit-geography')).toBe(true);for(const role of ['Manager','Collection Agent','Panchayath User','Unknown'])expect(can(role,'edit-geography')).toBe(false);});
+ it('Super Admin can edit existing Panchayaths and wards',()=>{expect(can('Super Admin','edit-geography')).toBe(true);});
+ it('Manager can edit existing Panchayaths and wards',()=>{expect(can('Manager','edit-geography')).toBe(true);});
+ it('other roles cannot edit existing Panchayaths and wards',()=>{for(const role of ['Collection Agent','Panchayath User','Unknown'])expect(can(role,'edit-geography')).toBe(false);});
  it('agent sees only assigned routes, their customers and own collections',()=>{const s=scopeData(d,agent).data;expect(s.masters.routes.map(r=>r.id).sort()).toEqual(['r1','r3']);expect(s.customers.every(c=>['r1','r3'].includes(c.routeId))).toBe(true);expect(s.collections.every(c=>c.agentId==='a1')).toBe(true);});
  it('panchayath user sees only their panchayath',()=>{const s=scopeData(d,pu).data;expect(s.customers.length).toBeGreaterThan(0);expect(s.customers.every(c=>c.panchayathId==='p1')).toBe(true);expect(s.collections.every(c=>c.panchayathId==='p1')).toBe(true);expect(s.masters.wards.every(w=>w.panchayathId==='p1')).toBe(true);});
  it('panchayath user without assignment is blocked',()=>{const s=scopeData(d,{...pu,panchayathId:undefined});expect(s.blocked).toBeTruthy();expect(s.data.customers).toHaveLength(0);});

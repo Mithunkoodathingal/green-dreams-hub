@@ -1,6 +1,5 @@
 # Green Dreams frontend
-- [x] Add Super Admin-only Panchayath/ward editing and dedicated live PATCH requests; 88 frontend and 11 Django tests pass; signed-in isolated Django edits/reloads and Manager read-only controls verified; backend source ZIP delivered.
-- [ ] Install geography/views.py permission update and geography/test_editing.py in user's separate Django deployment (blocked: local backend is not writable from this workspace).
+- [x] Allow Super Admin and Manager Panchayath/ward editing through the shared permission rule; current GitHub Django AdminOrReadOnly already permits both roles, so no Django change is required on that version. Earlier Super Admin-only patch installation is superseded.
 - [x] Fix live customer edits creating duplicates: edits now PATCH /api/customers/<id>/ and QR reissue uses the dedicated endpoint; 84 frontend tests pass, build OK; user's LAN deployment requires updated frontend files.
 - [x] Add the missing initial-password field for new live agents; 80 frontend tests pass, build OK; isolated real Django Super Admin creation/reload/edit verified, weak passwords rejected, hashed password unchanged after edit. User's LAN installation still requires updated frontend files.
 - [x] Fix Rates create/edit/deactivate through dedicated Django requests; 60 frontend tests pass; real isolated Django Manager edit to ₹60/kg persisted after reload, tax stayed 10%/10%, server validation shown; user's LAN deployment requires updated frontend files.

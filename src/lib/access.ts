@@ -10,7 +10,7 @@ const rules:Record<Action,string[]>={
  'export-collections-today':['Collection Agent'],
  'manage-routes':['Super Admin','Manager'],
  'manage-hierarchy':['Super Admin','Manager'],
- 'edit-geography':['Super Admin'],
+ 'edit-geography':['Super Admin','Manager'],
  'manage-panchayath-users':['Super Admin'],
  'view-panchayath-users':['Super Admin','Manager'],
  'view-customer-finance':['Super Admin','Manager','Panchayath User'],
