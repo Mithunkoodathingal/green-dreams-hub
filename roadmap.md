@@ -1,4 +1,5 @@
 # Green Dreams frontend
+- [ ] Deliver a tested Django tax-settings fix: never recreate 9% on reads, use the sole existing settings row regardless of ID, and reject missing/ambiguous configuration (live installation requires user).
 - [x] Category-matched rate selection with per-line override on New Collection; calculateTotals no longer defaults to 9%/9% (workspace settings required); 52 tests pass.
 - [ ] Enforce single Settings row in Django admin (snippet delivered in chat; user must apply to operations/admin.py) and delete the duplicate Settings row.
 - [x] Fix live route create/update/agent assignment through the inspected Django endpoint; 44 frontend and 39 backend tests pass; authenticated browser creation/reassignment/reload verified against isolated real Django.
