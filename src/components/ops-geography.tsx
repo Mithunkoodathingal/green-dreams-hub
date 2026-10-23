@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 
 /** Bring a just-opened form into view; it renders above long tables. */
-function useRevealForm(open:unknown){const ref=useRef<HTMLFormElement>(null);useEffect(()=>{if(!open||!ref.current)return;ref.current.scrollIntoView({behavior:'smooth',block:'start'});ref.current.querySelector<HTMLElement>('input,select')?.focus({preventScroll:true});},[open]);return ref;}
+function useRevealForm(open:unknown){const ref=useRef<HTMLFormElement>(null);useEffect(()=>{if(!open)return;const id=requestAnimationFrame(()=>{const el=ref.current;if(!el)return;el.querySelector<HTMLElement>('input,select')?.focus({preventScroll:true});const header=document.querySelector<HTMLElement>('.ops-header,header');const offset=(header?.getBoundingClientRect().height??0)+16;window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-offset),behavior:'auto'});el.scrollIntoView({block:'nearest'});});return()=>cancelAnimationFrame(id);},[open]);return ref;}
 import {Plus,RefreshCw,Pencil} from 'lucide-react';
 import {toast} from 'sonner';
 import {Button} from './ui/button';
