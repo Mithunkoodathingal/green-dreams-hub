@@ -17,6 +17,13 @@ Inspected backend `main` commit `1188a7133333e7fe4e6dae7839ffd8b4ef6e46e5` in Mi
 
 All verified endpoints live under `/api`:
 
+### Rate master save correction (23 October 2026)
+
+- The Rates page now creates with `POST /api/rates/`, edits with `PATCH /api/rates/<uuid>/`, and deactivates with a status-only PATCH. Django's existing `RateView`/`SimpleMasterView` already supports these actions; no backend change is required for this fix.
+- `src/lib/rates.ts` validates requests and acknowledgements; fields are `name`, `detail`, `status` and positive `value`. Django generates new IDs and allows writes only for Super Admin/Manager. Session cookies, CSRF retrieval and `X-CSRFToken` are unchanged.
+- Live saves never call `saveStore`; demo edits remain local. After Django acknowledges a save, the workspace is refreshed. Rate masters are separate from tax settings and historical invoice snapshots.
+- Verification: 60 frontend tests passed and preview build OK. Signed in as an isolated real Django Manager through the app, PATCHed ₹50/kg to ₹60/kg, reloaded and read back ₹60/kg; tax remained 10%/10%. A real duplicate-name 400 response remained visible in the form, with no page errors. Test-only forwarding connected the preview to the isolated backend; the user's LAN deployment was not tested or modified.
+
 | Endpoint | Methods | Auth | Status |
 |---|---|---|---|
 | `/api/health/` | GET | Public | [verified] `{status:'ok'}` |
@@ -28,8 +35,9 @@ All verified endpoints live under `/api`:
 | `/api/wards/` | GET/POST | GET: `IsAuthenticated`; POST: `IsAdminUser` | [verified] filter `?panchayath=<uuid>` |
 | `/api/settings/` | GET/PATCH | GET: any known role; PATCH: Super Admin only | [verified] `{cgst, sgst, rate, distance}`; rate must be > 0 |
 | `/api/workspace/` | GET | Session, scoped per role | [verified] includes `masters.rates` (Rate masters with `value`) and `settings` |
+| `/api/rates/`, `/api/rates/<uuid>/` | GET/POST, GET/PATCH | Read: known role; write: Super Admin/Manager | [verified] `{id, name, detail, status, value}`; `value` must be > 0 |
 
-Rate resolution (23 October 2026): the New Collection form reads `settings.rate` first; when it is unset it falls back to the first active Rate master value from the workspace payload. Editing a Rate in Django admin alone does not change `settings.rate` — set it via Operations → Settings in the app (PATCH `/api/settings/`, Super Admin only) or the Settings row in Django admin. The frontend Settings module saves through `saveSettings` in `src/lib/demo-store.ts`; demo mode stays local.
+Rate resolution (23 October 2026): New Collection matches active Rate master names to the waste category, then falls back to `settings.rate`, then the first active Rate master, then zero. Staff can select a plan or override a line's rate. Editing a Rate master does not change tax settings or historical invoices. The Settings module saves separately through `saveSettings` (PATCH `/api/settings/`, Super Admin only); demo mode stays local.
 
 Field shapes (from `geography/serializers.py`):
 - Panchayath: `{id: uuid, name, code (unique), district, state, is_active, wards: [...read-only nested], created_at, updated_at}`
