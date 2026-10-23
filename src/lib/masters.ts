@@ -29,6 +29,7 @@ export async function deactivateMaster(kind:SimpleMasterKind,id:string){
 export const agentInputSchema=masterInputSchema.extend({
   email:z.string().trim().email('Enter a valid email address.').max(254),
   mobile:z.string().trim().max(15),
+  password:z.string().min(1,'Set an initial password.').refine(value=>value.trim().length>0,'Set an initial password.'),
 });
 const agentSchema=z.object({id:z.string().uuid(),name:z.string(),status:z.enum(['Active','Inactive']),detail:z.string().optional()});
 export type AgentInput=z.infer<typeof agentInputSchema>;
@@ -36,9 +37,9 @@ export type AgentInput=z.infer<typeof agentInputSchema>;
 export async function createAgent(input:AgentInput){
   return agentSchema.parse(await djangoRequest('/api/agents/',{method:'POST',body:JSON.stringify(agentInputSchema.parse(input))}));
 }
-export async function updateAgent(id:string,input:Partial<AgentInput>){
+export async function updateAgent(id:string,input:Partial<Omit<AgentInput,'password'>>){
   const pk=z.string().uuid().parse(id);
-  return agentSchema.parse(await djangoRequest(`/api/agents/${pk}/`,{method:'PATCH',body:JSON.stringify(agentInputSchema.partial().parse(input))}));
+  return agentSchema.parse(await djangoRequest(`/api/agents/${pk}/`,{method:'PATCH',body:JSON.stringify(agentInputSchema.omit({password:true}).partial().parse(input))}));
 }
 export async function deactivateAgent(id:string){
   const pk=z.string().uuid().parse(id);

@@ -4,7 +4,7 @@ const {createMaster,updateMaster,deactivateMaster,createAgent,updateAgent,deacti
 const id='11111111-1111-4111-8111-111111111111';
 const input={name:'Adult Diapers',detail:'Diaper waste',status:'Active' as const};
 const saved={id,...input};
-const agentInput={name:'Field Agent',detail:'',status:'Active' as const,email:'agent@greendreams.eco',mobile:'9876543210'};
+const agentInput={name:'Field Agent',detail:'',status:'Active' as const,email:'agent@greendreams.eco',mobile:'9876543210',password:'Test-only initial passphrase 42!'};
 function response(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});}
 function mockFetch(body:unknown=saved,status=200){vi.stubGlobal('fetch',vi.fn(async(url:RequestInfo|URL)=>String(url).endsWith('/api/auth/csrf/')?new Response(null,{status:200}):response(body,status)));}
 describe('Live category and brand master persistence',()=>{
@@ -71,6 +71,19 @@ describe('Live agent account persistence',()=>{
   await expect(createAgent({...agentInput,email:'not-an-email'})).rejects.toThrow();
   expect(fetch).not.toHaveBeenCalled();
  });
+  it.each(['','   '])('requires an initial password before creating an agent',async password=>{
+   await expect(createAgent({...agentInput,password})).rejects.toThrow('Set an initial password.');
+   expect(fetch).not.toHaveBeenCalled();
+  });
+  it('preserves the exact password submitted to Django',async()=>{
+   const password='  Test-only passphrase 42!  ';
+   await createAgent({...agentInput,password});
+   expect(JSON.parse(String(vi.mocked(fetch).mock.calls.at(-1)?.[1]?.body)).password).toBe(password);
+  });
+  it('surfaces Django password validation errors',async()=>{
+   mockFetch({password:['This password is too common.']},400);
+   await expect(createAgent(agentInput)).rejects.toMatchObject({status:400,fieldErrors:{password:'This password is too common.'}});
+  });
  it.each([401,403])('does not report success when Django refuses access (%i)',async status=>{
   mockFetch({detail:'Only a Super Admin can create agent accounts.'},status);
   await expect(createAgent(agentInput)).rejects.toMatchObject({status});
