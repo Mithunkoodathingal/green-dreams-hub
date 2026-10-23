@@ -1,5 +1,6 @@
 export interface CollectionLine {category: string; brand: string; weight: number; rate: number}
-export function calculateTotals(lines: CollectionLine[], cgstRate = 9, sgstRate = 9) {
+/** CGST/SGST percentages are always supplied by the caller (workspace settings); there is no built-in default so a deleted or changed backend rate can never silently reappear. */
+export function calculateTotals(lines: CollectionLine[], cgstRate: number, sgstRate: number) {
  const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
  const gross = round(lines.reduce((s,l) => s + round(l.weight*l.rate),0));
  const cgst = round(gross*cgstRate/100), sgst = round(gross*sgstRate/100);
