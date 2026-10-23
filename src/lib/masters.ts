@@ -36,9 +36,9 @@ export type AgentInput=z.infer<typeof agentInputSchema>;
 export async function createAgent(input:AgentInput){
   return agentSchema.parse(await djangoRequest('/api/agents/',{method:'POST',body:JSON.stringify(agentInputSchema.parse(input))}));
 }
-export async function updateAgent(id:string,input:AgentInput){
+export async function updateAgent(id:string,input:Partial<AgentInput>){
   const pk=z.string().uuid().parse(id);
-  return agentSchema.parse(await djangoRequest(`/api/agents/${pk}/`,{method:'PATCH',body:JSON.stringify(agentInputSchema.parse(input))}));
+  return agentSchema.parse(await djangoRequest(`/api/agents/${pk}/`,{method:'PATCH',body:JSON.stringify(agentInputSchema.partial().parse(input))}));
 }
 export async function deactivateAgent(id:string){
   const pk=z.string().uuid().parse(id);
