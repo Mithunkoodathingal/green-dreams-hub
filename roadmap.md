@@ -1,4 +1,5 @@
 # Green Dreams frontend
+- [ ] Add Super Admin-only Panchayath/ward editing, dedicated live PATCH requests, permission tests, and required Django endpoint handover.
 - [x] Fix live customer edits creating duplicates: edits now PATCH /api/customers/<id>/ and QR reissue uses the dedicated endpoint; 84 frontend tests pass, build OK; user's LAN deployment requires updated frontend files.
 - [x] Add the missing initial-password field for new live agents; 80 frontend tests pass, build OK; isolated real Django Super Admin creation/reload/edit verified, weak passwords rejected, hashed password unchanged after edit. User's LAN installation still requires updated frontend files.
 - [x] Fix Rates create/edit/deactivate through dedicated Django requests; 60 frontend tests pass; real isolated Django Manager edit to ₹60/kg persisted after reload, tax stayed 10%/10%, server validation shown; user's LAN deployment requires updated frontend files.

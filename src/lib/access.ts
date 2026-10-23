@@ -2,7 +2,7 @@ import type {StoreData,Customer} from './demo-store';
 import type {StaffSession} from './api';
 
 /** Frontend mirror of role rules. Django must enforce the same rules server-side; this is not a security boundary. */
-export type Action='view-financial-kpis'|'export-customers'|'export-collections-all'|'export-collections-today'|'manage-routes'|'manage-hierarchy'|'manage-panchayath-users'|'view-panchayath-users'|'view-customer-finance';
+export type Action='view-financial-kpis'|'export-customers'|'export-collections-all'|'export-collections-today'|'manage-routes'|'manage-hierarchy'|'edit-geography'|'manage-panchayath-users'|'view-panchayath-users'|'view-customer-finance';
 const rules:Record<Action,string[]>={
  'view-financial-kpis':['Super Admin','Manager'],
  'export-customers':['Super Admin','Manager'],
@@ -10,6 +10,7 @@ const rules:Record<Action,string[]>={
  'export-collections-today':['Collection Agent'],
  'manage-routes':['Super Admin','Manager'],
  'manage-hierarchy':['Super Admin','Manager'],
+ 'edit-geography':['Super Admin'],
  'manage-panchayath-users':['Super Admin'],
  'view-panchayath-users':['Super Admin','Manager'],
  'view-customer-finance':['Super Admin','Manager','Panchayath User'],
