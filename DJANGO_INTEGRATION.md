@@ -71,7 +71,14 @@ The frontend already calls these paths in live mode; the backend must implement 
 - `GET /api/workspace/` — typed `StoreData` scoped to the authenticated staff member. Never return the full organization dataset to restricted roles.
 - `POST /api/customers/`, `POST /api/collections/` (header `Idempotency-Key: <clientId>`), `POST /api/payments/` (idempotency key), `POST /api/sync/` — offline queue flush.
 - `POST /api/public/enquiries/`, `POST /api/public/collection-requests/` — public forms. Submission does not confirm pickup; owner notification is not configured.
-- Customer, rates, invoices, payments, review, QR lookup (`gd:household:GD-QR-…` opaque token) and export endpoints need dedicated read/create/update actions. The whole-workspace demo save must not be used in production.
+- Invoices, payments, review and export endpoints need dedicated read/create/update actions. The whole-workspace demo save must not be used in production.
+
+### Customers (implemented in the backend)
+
+- `POST /api/customers/` — register a new customer; Django assigns the ID and QR token.
+- `PATCH /api/customers/<id>/` — edit an existing customer in place. The frontend calls this via `updateCustomer`; never POST an edit, which would create a duplicate.
+- `POST /api/customers/<id>/reissue-qr/` — replace the opaque QR token; Django generates the new token, the browser never invents production tokens.
+- `GET /api/customers/?search=`, `GET /api/customers/<id>/`, `GET /api/customers/<id>/ledger/`, `GET /api/customers/qr-lookup/` — reads scoped to the caller's role.
 
 ## Standing rules
 
